@@ -1,0 +1,74 @@
+import { Link, useNavigate } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { latestDraft } from '../db'
+import { roomsDone } from '../lib/calc'
+import { formatEdited } from '../lib/format'
+import { TOTAL_STEPS } from '../types'
+import { Header } from '../components/Header'
+import logo from '../assets/logo.png'
+import { InstallTip } from '../components/InstallTip'
+
+export default function Home() {
+  const navigate = useNavigate()
+  // undefined while loading, null when there is no draft
+  const draft = useLiveQuery(async () => (await latestDraft()) ?? null, [])
+
+  const room = draft?.rooms.find((r) => r.id === draft.currentRoomId)
+  const total = draft?.rooms.length ?? 0
+  const done = draft ? roomsDone(draft.rooms) : 0
+
+  return (
+    <div className="app-frame">
+      <Header title="Janvi Interiors" showLogo right="Admin" />
+      <main className="flex flex-1 flex-col gap-3 px-4 pb-6 pt-6">
+        <div className="flex flex-col items-center gap-2 pb-2">
+          <img src={logo} alt="Janvi Interiors logo" className="h-32 w-32 rounded-full shadow-lg" />
+          <p className="text-sm text-muted">Designing your dream space</p>
+        </div>
+
+        <Link to="/new" className="btn-primary text-base">
+          + Start new estimate
+        </Link>
+        <Link to="/open" className="btn-outline text-base">
+          Open existing
+        </Link>
+
+        {draft ? (
+          <section className="mt-3">
+            <h2 className="mb-2 text-xs text-muted">Continue where you left off</h2>
+            <div className="rounded-lg border border-gold bg-surface p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-medium">
+                    {draft.customerName} · {draft.houseNo}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {draft.projectName}
+                    {room ? ` · ${room.name}` : ''} · edited {formatEdited(draft.updatedAt)}
+                  </p>
+                </div>
+                <span className="badge-draft">Draft</span>
+              </div>
+              {total > 0 ? (
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
+                  <div className="h-full rounded-full bg-gold" style={{ width: `${(done / total) * 100}%` }} />
+                </div>
+              ) : null}
+              <p className="mt-2 text-xs text-muted">
+                Step {draft.currentStep} of {TOTAL_STEPS}
+                {total > 0 ? ` · ${done} of ${total} rooms done` : ''}
+              </p>
+              <button className="btn-primary mt-3 min-h-11" onClick={() => navigate(`/estimate/${draft.id}`)}>
+                Resume
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        <InstallTip />
+
+        <p className="mt-auto pt-6 text-center text-xs text-muted">Estimates are saved on this device. Use Export on the summary screen to keep a backup copy.</p>
+      </main>
+    </div>
+  )
+}

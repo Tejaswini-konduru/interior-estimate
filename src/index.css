@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+/* Janvi brand: black headers, gold actions, red totals and accents */
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --fg: #16140f;
+  --muted: #6b675e;
+  --line: #e3e0d8;
+  --chip: #efede7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e0e;
+    --surface: #1a1a1a;
+    --fg: #f3f1ea;
+    --muted: #a09b8f;
+    --line: #2f2e2a;
+    --chip: #262521;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-chip: var(--chip);
+  --color-ink: #0b0b0b;
+  --color-gold: #e2b33c;
+  --color-brand: #e10600;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* 16px minimum stops iOS Safari zooming in when a field is focused */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .btn-primary {
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-gold text-ink;
+  }
+  .btn-outline {
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] border border-line bg-surface text-fg;
+  }
+  .btn-danger {
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-brand text-white;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-fg outline-none focus:border-gold focus:ring-2 focus:ring-gold/40;
+  }
+  .badge-draft {
+    @apply inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium bg-amber-100 text-amber-900;
+  }
+  .badge-final {
+    @apply inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium bg-emerald-100 text-emerald-900;
+  }
+  .badge-start {
+    @apply inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium bg-chip text-muted;
+  }
+  .badge-custom {
+    @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium bg-gold text-ink;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge-draft {
+    background: #3a2f12;
+    color: #f2cf7a;
+  }
+  .badge-final {
+    background: #12331f;
+    color: #7fd6a2;
+  }
+}
+
+/* Page frame: centred column on laptops, full width on phones */
+.app-frame {
+  margin: 0 auto;
+  max-width: 560px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sheet-in {
+  animation: sheet-in 0.18s ease-out;
+}
