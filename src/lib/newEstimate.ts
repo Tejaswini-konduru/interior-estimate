@@ -12,7 +12,7 @@ export interface DetailsInput {
 }
 
 /** A fresh Draft after the details step: apartment defaults, rooms ready, all add-ons off. */
-export function createEstimate(d: DetailsInput): Estimate {
+export function createEstimate(d: DetailsInput, scopeText?: string): Estimate {
   const now = new Date().toISOString()
   const base: Estimate = {
     id: newId(),
@@ -30,6 +30,7 @@ export function createEstimate(d: DetailsInput): Estimate {
     rooms: [],
     addOns: DEFAULT_ADDONS.map((a) => ({ ...a, id: newId(), enabled: false })),
     includeTerms: true,
+    scopeText,
     currentStep: 2,
     createdAt: now,
     updatedAt: now,

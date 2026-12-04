@@ -33,6 +33,21 @@ export default function Home() {
           Open existing
         </Link>
 
+        <section aria-label="Standard text and company details" className="rounded-lg border border-gold bg-surface p-3 text-sm">
+          <p className="font-medium">Standard text &amp; company details</p>
+          <p className="mb-2 mt-0.5 text-[11px] text-muted">
+            What every new estimate starts with. Estimates you already made keep their own copy, so old quotes never change.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Link to="/settings/scope" className="btn-outline !min-h-10 text-[13px]">
+              Scope of work
+            </Link>
+            <Link to="/settings/contact" className="btn-outline !min-h-10 text-[13px]">
+              Contact details
+            </Link>
+          </div>
+        </section>
+
         {draft ? (
           <section className="mt-3">
             <h2 className="mb-2 text-xs text-muted">Continue where you left off</h2>

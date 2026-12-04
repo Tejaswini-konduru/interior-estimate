@@ -2,6 +2,7 @@ import type { Estimate } from '../types'
 import logoUrl from '../assets/logo.png'
 import { buildBaseName, formatDate } from './format'
 import { buildPdf } from './pdf'
+import { getCompany } from './settings'
 
 /** Base file name, with the estimate date added when another estimate on this device would get the same name. */
 export function uniqueBaseName(e: Pick<Estimate, 'id' | 'customerName' | 'projectName' | 'houseNo' | 'date'>, others: Pick<Estimate, 'id' | 'customerName' | 'projectName' | 'houseNo'>[]): string {
@@ -21,7 +22,7 @@ async function logoDataUrl(): Promise<string> {
 }
 
 export async function generatePdf(e: Estimate): Promise<Uint8Array<ArrayBuffer>> {
-  return buildPdf(e, await logoDataUrl())
+  return buildPdf(e, await logoDataUrl(), await getCompany())
 }
 
 export type SaveResult = 'shared' | 'downloaded' | 'cancelled'

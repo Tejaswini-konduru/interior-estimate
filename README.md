@@ -8,11 +8,12 @@ A mobile-first app for creating interior design estimates. It works on iPhone, A
 2. **Customer details**: name, project, house or flat number, block or address, date (with a live preview of the PDF header and file name).
 3. **Property setup**: Apartment or Villa, bedroom and bathroom counts, optional spaces, custom spaces.
 4. **Rooms**: reorder by dragging (the PDF follows this order), progress per room, running Section A total.
-5. **Units** in each room: height, width, rate per sft (or fixed price, or quantity x price), live price.
+5. **Units** in each room: height and width in **feet** (decimals allowed) or **inches**, rate per sft (or fixed price, or quantity x price), live price. Sizes are stored and printed in inches.
 6. **Add-ons** (Section B): switch items on or off, edit amounts, add custom items.
 7. **Summary**: A, B, A+B, optional discount and GST, terms toggle.
-8. **PDF**: preview, save or share (iPhone share sheet, or download), named `CustomerName_ProjectName_HouseNo.pdf`, logo and footer on every page.
-9. **Export / import** `.janvi` files as backups, **Mark as final**.
+8. **PDF**: preview, save or share (iPhone share sheet, or download), named `CustomerName_ProjectName_HouseNo.pdf`, logo, contact name and phone under the logo, and footer on every page.
+9. **Scope of work**: edit each estimate's scope of work and material specifications as plain text (Summary > Edit scope of work). Home > Standard text & company details changes the starting text for new estimates and the contact name and phone printed in the PDF.
+10. **Export / import** `.janvi` files as backups, **Mark as final**.
 
 Every change is saved on the device as you go. Close the app any time and use Resume.
 
@@ -47,7 +48,9 @@ npm run build
 | --- | --- |
 | `src/lib/calc.ts` | All price rules (sft, units, A, B, discount, GST) |
 | `src/lib/pdf.ts`, `pdfModel.ts` | PDF layout and the text that goes into it |
-| `src/data/terms.ts` | Scope, notes and payment terms text (from the sample PDF) |
+| `src/data/terms.ts` | The original scope, notes and payment wording (from the sample PDF) |
+| `src/lib/scope.ts` | Scope text format (## heading, - bullet, line ending in : bold) |
+| `src/lib/settings.ts` | Standard scope text and contact details, stored on the device |
 | `src/data/defaultAddOns.ts` | The 12 default add-ons and amounts |
 | `src/pages/` | One file per screen |
 | `src/db.ts` | On-device storage (IndexedDB) |

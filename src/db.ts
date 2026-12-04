@@ -4,6 +4,7 @@ import { inferSetup } from './lib/spaces'
 
 class JanviDB extends Dexie {
   estimates!: EntityTable<Estimate, 'id'>
+  settings!: EntityTable<{ key: string; value: unknown }, 'key'>
 
   constructor() {
     super('janvi-estimate')
@@ -19,6 +20,8 @@ class JanviDB extends Dexie {
             if (!e.spaces) Object.assign(e, inferSetup(e.rooms ?? [], e.propertyType))
           }),
       )
+    // v3: app-wide settings (standard scope text, contact details).
+    this.version(3).stores({ estimates: 'id, updatedAt, status', settings: 'key' })
   }
 }
 

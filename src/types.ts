@@ -68,6 +68,8 @@ export interface Estimate {
   discount?: { type: 'amount' | 'percent'; value: number }
   gstPercent?: number
   includeTerms: boolean
+  /** This estimate's own scope of work text. Missing means the built-in standard wording. */
+  scopeText?: string
   /** Pre-fill for new per-sft units */
   lastRate?: number
   /** 1 to 5 */

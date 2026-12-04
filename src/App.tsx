@@ -11,6 +11,9 @@ import EstimateRouter from './pages/EstimateRouter'
 import AddOns from './pages/AddOns'
 import Summary from './pages/Summary'
 import PdfPreview from './pages/PdfPreview'
+import ScopeEditor from './pages/ScopeEditor'
+import StandardScope from './pages/StandardScope'
+import ContactDetails from './pages/ContactDetails'
 
 // HashRouter keeps routes working on any static host and when launched from the iPhone Home Screen.
 export default function App() {
@@ -32,6 +35,9 @@ export default function App() {
         <Route path="/estimate/:id/addons" element={<AddOns />} />
         <Route path="/estimate/:id/summary" element={<Summary />} />
         <Route path="/estimate/:id/preview" element={<PdfPreview />} />
+        <Route path="/estimate/:id/scope" element={<ScopeEditor />} />
+        <Route path="/settings/scope" element={<StandardScope />} />
+        <Route path="/settings/contact" element={<ContactDetails />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

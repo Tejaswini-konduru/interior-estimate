@@ -26,6 +26,18 @@ describe('pdf model', () => {
   it('carries the contact name and phone for every page', () => {
     expect(buildPdfModel(e).contact).toEqual({ name: 'Siva Krishna Sunkara', phone: '+91 9154327990' })
   })
+  it('prints the estimate\'s own scope text, and omits the pages when it is blank', () => {
+    const m = buildPdfModel({ ...e, scopeText: '## 1. Custom\n- Only this' })
+    expect(m.scope).toEqual([
+      { kind: 'h', text: '1. Custom' },
+      { kind: 'b', text: 'Only this' },
+    ])
+    expect(m.includeTerms).toBe(true)
+    expect(buildPdfModel({ ...e, scopeText: '   ' }).includeTerms).toBe(false)
+  })
+  it('uses the contact details it is given', () => {
+    expect(buildPdfModel(e, { name: 'A B', phone: '123' }).contact).toEqual({ name: 'A B', phone: '123' })
+  })
   it('adds discount and GST rows only when entered', () => {
     const m = buildPdfModel({ ...e, discount: { type: 'amount', value: 50000 }, gstPercent: 18 })
     expect(m.extras.map((x) => x.label)).toEqual(['Less: Discount', 'Amount after discount', 'GST @ 18%', 'Total payable'])

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { saveEstimate, updateEstimate } from '../db'
 import { buildBaseName, todayISO } from '../lib/format'
 import { createEstimate } from '../lib/newEstimate'
+import { getStandardScope } from '../lib/settings'
 import { headerLines } from '../lib/pdfHeader'
 import type { Estimate } from '../types'
 import { EstimateShell } from '../components/EstimateShell'
@@ -128,7 +129,7 @@ export function NewEstimate() {
         villa={false}
         saved={false}
         onNext={async (v) => {
-          const e = createEstimate(v)
+          const e = createEstimate(v, await getStandardScope())
           await saveEstimate(e, { keepTimestamp: true })
           navigate(`/estimate/${e.id}/setup`, { replace: true })
         }}

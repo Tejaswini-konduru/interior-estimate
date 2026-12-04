@@ -1,5 +1,5 @@
 import type { Estimate } from '../types'
-import { CLOSING, SIGN_OFF, TERMS, TERMS_TITLE } from '../data/terms'
+import { TERMS_TITLE } from '../data/terms'
 import { buildPdfModel } from './pdfModel'
 
 // Page geometry in millimetres (A4 portrait).
@@ -17,9 +17,9 @@ const GREY_FILL: [number, number, number] = [236, 236, 236]
 const GREY_TEXT: [number, number, number] = [110, 110, 110]
 
 /** Builds the estimate PDF (A4) and returns its bytes. `logoDataUrl` is a PNG data URL. */
-export async function buildPdf(e: Estimate, logoDataUrl: string): Promise<Uint8Array<ArrayBuffer>> {
+export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { name: string; phone: string }): Promise<Uint8Array<ArrayBuffer>> {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
-  const m = buildPdfModel(e)
+  const m = buildPdfModel(e, company)
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
   doc.setProperties({ title: `${e.customerName} ${e.houseNo} estimate`.trim(), author: 'Janvi Interiors', creator: 'Janvi Interiors Estimate' })
 
@@ -126,20 +126,23 @@ export async function buildPdf(e: Estimate, logoDataUrl: string): Promise<Uint8A
     doc.text(TERMS_TITLE, PAGE_W / 2, ty, { align: 'center' })
     ty += 9
 
-    for (const b of TERMS) {
-      if (b.kind === 'h') {
+    for (const b of m.scope) {
+      if (b.kind === 'gap') {
+        ty += 2.5
+      } else if (b.kind === 'h') {
         ensure(LH * 4) // keep a heading with the first lines under it
         ty += 2.5
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(11.5)
-        doc.text(b.text, MARGIN, ty)
+        doc.text(doc.splitTextToSize(b.text, textW) as string[], MARGIN, ty)
         ty += LH + 0.6
       } else if (b.kind === 'label') {
         ensure(LH * 2)
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(10)
-        doc.text(b.text, MARGIN, ty)
-        ty += LH
+        const lines = doc.splitTextToSize(b.text, textW) as string[]
+        doc.text(lines, MARGIN, ty)
+        ty += lines.length * LH
       } else if (b.kind === 'b') {
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(10)
@@ -157,23 +160,6 @@ export async function buildPdf(e: Estimate, logoDataUrl: string): Promise<Uint8A
         ty += lines.length * LH
       }
     }
-
-    ty += 4
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(10)
-    for (const para of CLOSING) {
-      const lines = doc.splitTextToSize(para, textW) as string[]
-      ensure(lines.length * LH + 2)
-      doc.text(lines, MARGIN, ty)
-      ty += lines.length * LH + 2
-    }
-    ensure(LH * 4 + 4)
-    ty += 3
-    SIGN_OFF.forEach((line, i) => {
-      doc.setFont('helvetica', i === 1 ? 'bold' : 'normal')
-      doc.text(line, MARGIN, ty)
-      ty += LH
-    })
   }
 
   // ---- Logo, red rule and footer on every page ----

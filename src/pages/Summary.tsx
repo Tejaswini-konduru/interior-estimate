@@ -6,6 +6,8 @@ import { downloadEstimateFile } from '../lib/estimateFile'
 import { formatINR, formatNumber } from '../lib/format'
 import { generatePdf, saveOrSharePdf, uniqueBaseName } from '../lib/pdfShare'
 import { parseNum } from '../lib/unitForm'
+import { DEFAULT_SCOPE_TEXT, isEditedScope } from '../lib/scope'
+import { useStandardScope } from '../lib/settings'
 import type { Estimate } from '../types'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EstimateShell } from '../components/EstimateShell'
@@ -65,6 +67,8 @@ function SummaryInner({ e }: { e: Estimate }) {
   const [confirmEdit, setConfirmEdit] = useState(false)
   const isFinal = e.status === 'final'
   const { id, customerName, projectName, houseNo, date } = e
+  const standard = useStandardScope()
+  const scopeEdited = standard !== undefined && isEditedScope(e.scopeText ?? DEFAULT_SCOPE_TEXT, standard)
 
   const type: DiscountType = e.discount ? e.discount.type : 'none'
   const set = (p: Partial<Estimate>) => updateEstimate(e.id, (cur) => ({ ...cur, ...p }))
@@ -213,6 +217,17 @@ function SummaryInner({ e }: { e: Estimate }) {
         </section>
 
         <SwitchRow label="Include terms and conditions" hint="Adds the terms page to the PDF" checked={e.includeTerms} onChange={(v) => set({ includeTerms: v })} />
+        {e.includeTerms ? (
+          <section aria-label="Scope of work" className="rounded-lg border border-gold bg-surface p-3">
+            <p className="text-sm font-medium">Scope of work &amp; material specifications</p>
+            <p className="mb-2 mt-1">
+              <span className={scopeEdited ? 'badge-draft' : 'badge-start'}>{scopeEdited ? 'Edited' : 'Standard text'}</span>
+            </p>
+            <Link to={`/estimate/${e.id}/scope`} className="btn-outline !min-h-10 text-sm">
+              Edit scope of work
+            </Link>
+          </section>
+        ) : null}
         </fieldset>
 
         <section className="flex flex-col gap-2" aria-label="Output">

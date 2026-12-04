@@ -2,6 +2,7 @@ import type { Estimate } from '../types'
 import { unitPrice, unitSft, estimateTotals } from './calc'
 import { formatNumber } from './format'
 import { CONTACT_NAME, CONTACT_PHONE } from '../data/company'
+import { DEFAULT_SCOPE_TEXT, parseScope, type ScopeBlock } from './scope'
 import { headerLines } from './pdfHeader'
 
 export interface PdfUnitRow {
@@ -35,6 +36,8 @@ export interface PdfModel {
   /** Only present when a discount or GST was entered. */
   extras: { label: string; value: string; strong?: boolean }[]
   includeTerms: boolean
+  /** The scope of work and terms, ready to print (empty when the text is blank). */
+  scope: ScopeBlock[]
 }
 
 const num = (n: number | undefined) => (n && n > 0 ? String(Math.round(n * 100) / 100) : '')
@@ -42,8 +45,9 @@ const money = (n: number) => formatNumber(n)
 const total = (n: number) => `${formatNumber(n)}/-`
 
 /** Everything the PDF prints, as text, in the order it is printed. Rooms without units are left out. */
-export function buildPdfModel(e: Estimate): PdfModel {
+export function buildPdfModel(e: Estimate, company: { name: string; phone: string } = { name: CONTACT_NAME, phone: CONTACT_PHONE }): PdfModel {
   const t = estimateTotals(e)
+  const scope = parseScope(e.scopeText ?? DEFAULT_SCOPE_TEXT)
   let n = 0
   const unitRows: PdfUnitRow[] = []
   for (const r of e.rooms) {
@@ -84,7 +88,7 @@ export function buildPdfModel(e: Estimate): PdfModel {
 
   return {
     header: headerLines(e),
-    contact: { name: CONTACT_NAME, phone: CONTACT_PHONE },
+    contact: company,
     unitRows,
     totalA: total(t.a),
     addOnRows,
@@ -93,6 +97,7 @@ export function buildPdfModel(e: Estimate): PdfModel {
     grandSno: hasB ? 'A+B' : '',
     grand: total(t.grand),
     extras,
-    includeTerms: e.includeTerms,
+    includeTerms: e.includeTerms && scope.length > 0,
+    scope,
   }
 }
