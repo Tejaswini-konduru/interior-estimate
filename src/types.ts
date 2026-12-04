@@ -4,8 +4,11 @@ export interface Unit {
   id: string
   name: string
   mode: PricingMode
+  /** Sizes are always stored in inches. */
   heightIn?: number
   widthIn?: number
+  /** The unit the admin typed the size in, so editing shows the same numbers. Missing means inches. */
+  measureUnit?: 'ft' | 'in'
   sft?: number
   sftOverridden?: boolean
   /** per sft (per_sft) or unit price (qty_price) */

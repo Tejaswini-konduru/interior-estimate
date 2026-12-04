@@ -1,11 +1,15 @@
 import { useRef, useState } from 'react'
 import { formatINR } from '../lib/format'
 import {
+  convertMeasure,
   emptyForm,
   formCalc,
   formFromUnit,
   formToUnit,
+  getLastMeasure,
   parseNum,
+  rememberMeasure,
+  toInches,
   suggestionsFor,
   validateForm,
   type UnitForm,
@@ -59,11 +63,37 @@ function NumField({
   )
 }
 
+const MEASURES: { id: 'ft' | 'in'; label: string }[] = [
+  { id: 'ft', label: 'Feet' },
+  { id: 'in', label: 'Inches' },
+]
+
+function MeasureToggle({ value, onChange }: { value: 'ft' | 'in'; onChange: (m: 'ft' | 'in') => void }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-xs text-muted">Measure in</p>
+      <div role="radiogroup" aria-label="Measure in" className="grid grid-cols-2 gap-1 rounded-lg bg-chip p-1 text-sm">
+        {MEASURES.map((m) => (
+          <button
+            key={m.id}
+            role="radio"
+            aria-checked={value === m.id}
+            onClick={() => onChange(m.id)}
+            className={`min-h-10 rounded-md px-1 ${value === m.id ? 'bg-ink font-medium text-gold' : 'text-muted'}`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** Add or edit one unit: name, pricing mode, size, rate, units, with the price shown live. */
 export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onClose }: Props) {
   const initial = (): UnitForm => {
     if (unit) return formFromUnit(unit)
-    const f = emptyForm(lastRate)
+    const f = emptyForm(lastRate, getLastMeasure())
     return preset ? { ...f, name: preset.name, mode: preset.mode } : f
   }
   const [f, setF] = useState<UnitForm>(initial)
@@ -80,11 +110,12 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
     setTried(true)
     if (error) return
     const saved = formToUnit(f, unit?.id)
+    if (f.mode !== 'qty_price') rememberMeasure(f.measure)
     onSave(saved, another)
     if (another) {
       // Start the next unit: keep the mode and the rate just used, clear the rest.
       const rate = f.mode === 'per_sft' ? parseNum(f.rate) : lastRate
-      setF({ ...emptyForm(rate), mode: f.mode })
+      setF({ ...emptyForm(rate, f.measure), mode: f.mode })
       setTried(false)
       top.current?.scrollIntoView({ block: 'start' })
     }
@@ -92,6 +123,9 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
 
   const sftCalculated = formCalc({ ...f, sftManual: false }).sft
   const rate = parseNum(f.rate) ?? 0
+  const hIn = toInches(parseNum(f.height), f.measure)
+  const wIn = toInches(parseNum(f.width), f.measure)
+  const inchesText = hIn && wIn ? `${hIn} in × ${wIn} in (converted to inches)` : ''
   const qty = parseNum(f.qty) ?? 1
 
   return (
@@ -146,10 +180,14 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
         {f.mode === 'per_sft' ? (
           <>
             {f.sftManual ? null : (
-              <div className="flex gap-3">
-                <NumField label="Height (in)" value={f.height} onChange={(v) => set('height', v)} />
-                <NumField label="Width (in)" value={f.width} onChange={(v) => set('width', v)} />
-              </div>
+              <>
+                <MeasureToggle value={f.measure} onChange={(m) => setF((cur) => convertMeasure(cur, m))} />
+                <div className="flex gap-3">
+                  <NumField label={`Height (${f.measure})`} value={f.height} onChange={(v) => set('height', v)} />
+                  <NumField label={`Width (${f.measure})`} value={f.width} onChange={(v) => set('width', v)} />
+                </div>
+                {f.measure === 'ft' ? <p className="-mt-1.5 text-[11px] text-muted">Decimals are fine, for example 8.25 ft</p> : null}
+              </>
             )}
             <div className="flex gap-3">
               <NumField label="Rate per sft (₹)" value={f.rate} onChange={(v) => set('rate', v)} />
@@ -190,9 +228,10 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
               <NumField label="Price (₹)" value={f.fixedPrice} onChange={(v) => set('fixedPrice', v)} />
               <NumField label="Units (shown in PDF)" value={f.qty} onChange={(v) => set('qty', v)} />
             </div>
+            <MeasureToggle value={f.measure} onChange={(m) => setF((cur) => convertMeasure(cur, m))} />
             <div className="flex gap-3">
-              <NumField label="Height (in), optional" value={f.height} onChange={(v) => set('height', v)} />
-              <NumField label="Width (in), optional" value={f.width} onChange={(v) => set('width', v)} />
+              <NumField label={`Height (${f.measure}), optional`} value={f.height} onChange={(v) => set('height', v)} />
+              <NumField label={`Width (${f.measure}), optional`} value={f.width} onChange={(v) => set('width', v)} />
             </div>
           </>
         ) : null}
@@ -227,11 +266,17 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
           <div className="rounded-lg bg-chip px-3 py-2 text-sm" aria-live="polite">
             {f.mode === 'per_sft' ? (
               <div className="flex justify-between gap-2 text-xs text-muted">
-                <span>{f.sftManual ? 'Manual sft' : `${f.height || 0} × ${f.width || 0} ÷ 144`} = <b className="num text-fg">{calc.sft} sft</b></span>
+                <span>
+                  {f.sftManual ? 'Manual sft' : f.measure === 'ft' ? `${f.height || 0} × ${f.width || 0}` : `${f.height || 0} × ${f.width || 0} ÷ 144`} ={' '}
+                  <b className="num text-fg">{calc.sft} sft</b>
+                </span>
                 <span className="num">
                   × ₹{rate.toLocaleString('en-IN')} × {qty}
                 </span>
               </div>
+            ) : null}
+            {f.mode === 'per_sft' && !f.sftManual && f.measure === 'ft' && inchesText ? (
+              <div className="num text-[11px] text-muted">PDF shows: {inchesText}</div>
             ) : null}
             {f.mode === 'qty_price' ? (
               <div className="num text-xs text-muted">

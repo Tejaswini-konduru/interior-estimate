@@ -1,6 +1,7 @@
 import type { Estimate } from '../types'
 import { unitPrice, unitSft, estimateTotals } from './calc'
 import { formatNumber } from './format'
+import { CONTACT_NAME, CONTACT_PHONE } from '../data/company'
 import { headerLines } from './pdfHeader'
 
 export interface PdfUnitRow {
@@ -21,6 +22,8 @@ export interface PdfAddOnRow {
 
 export interface PdfModel {
   header: ReturnType<typeof headerLines>
+  /** Printed under the logo on every page. */
+  contact: { name: string; phone: string }
   unitRows: PdfUnitRow[]
   totalA: string
   addOnRows: PdfAddOnRow[]
@@ -81,6 +84,7 @@ export function buildPdfModel(e: Estimate): PdfModel {
 
   return {
     header: headerLines(e),
+    contact: { name: CONTACT_NAME, phone: CONTACT_PHONE },
     unitRows,
     totalA: total(t.a),
     addOnRows,

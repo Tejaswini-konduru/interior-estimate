@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { emptyForm, formCalc, formFromUnit, formToUnit, parseNum, suggestionsFor, unitSummary, validateForm } from './unitForm'
+import { convertMeasure, emptyForm, formCalc, formFromUnit, formToUnit, fromInches, parseNum, suggestionsFor, toInches, unitSummary, validateForm } from './unitForm'
 import { unitPrice } from './calc'
 
-const perSft = (h: string, w: string, rate: string) => ({ ...emptyForm(), name: 'Wardrobe', height: h, width: w, rate })
+const perSft = (h: string, w: string, rate: string) => ({ ...emptyForm(undefined, 'in'), name: 'Wardrobe', height: h, width: w, rate })
 
 describe('number parsing', () => {
   it('accepts commas, spaces and the rupee sign', () => {
@@ -78,4 +78,47 @@ describe('suggestions', () => {
     expect(suggestionsFor({ key: 'bedroom-3', kind: 'bedroom' }).map((s) => s.name)).toEqual(['Wardrobe', 'Dressing unit', 'Bed', 'Bed back wall'])
   })
   it('custom spaces have none', () => expect(suggestionsFor({ key: 'custom:x', kind: 'custom' })).toEqual([]))
+})
+
+describe('feet and inches', () => {
+  const ft = (h: string, w: string, rate = '2300') => ({ ...emptyForm(undefined, 'ft'), name: 'Wardrobe', height: h, width: w, rate })
+  it('starts in feet by default', () => {
+    expect(emptyForm().measure).toBe('ft')
+  })
+  it('converts feet to inches for storage, decimals allowed', () => {
+    expect(toInches(4.5, 'ft')).toBe(54)
+    expect(toInches(8.25, 'ft')).toBe(99)
+    expect(toInches(8.3, 'ft')).toBe(99.6)
+    expect(toInches(54, 'in')).toBe(54)
+    expect(fromInches(99, 'ft')).toBe('8.25')
+    expect(fromInches(undefined, 'ft')).toBe('')
+  })
+  it('gives the same sft and price in feet as in inches', () => {
+    const a = formToUnit(ft('4.5', '8.25'))
+    const b = formToUnit({ ...ft('54', '99'), measure: 'in' })
+    expect(a.heightIn).toBe(54)
+    expect(a.widthIn).toBe(99)
+    expect(a.measureUnit).toBe('ft')
+    expect(formCalc(ft('4.5', '8.25')).sft).toBe(37)
+    expect(formCalc(ft('4.5', '8.25')).price).toBe(formCalc({ ...ft('54', '99'), measure: 'in' }).price)
+    expect(unitPrice(a)).toBe(unitPrice(b))
+    expect(unitPrice(a)).toBe(37 * 2300)
+  })
+  it('switching unit converts what is typed, both ways', () => {
+    const inches = convertMeasure(ft('4.5', '8.25'), 'in')
+    expect(inches).toMatchObject({ measure: 'in', height: '54', width: '99' })
+    expect(convertMeasure(inches, 'ft')).toMatchObject({ measure: 'ft', height: '4.5', width: '8.25' })
+  })
+  it('reopens a feet unit in feet and an old unit in inches', () => {
+    const saved = formToUnit(ft('4.5', '8.25'))
+    expect(formFromUnit(saved)).toMatchObject({ measure: 'ft', height: '4.5', width: '8.25' })
+    const old = { id: 'x', name: 'Old', mode: 'per_sft' as const, heightIn: 103, widthIn: 82, rate: 2300, qty: 1 }
+    expect(formFromUnit(old)).toMatchObject({ measure: 'in', height: '103', width: '82' })
+    expect(unitSummary(saved)).toContain('4.5 × 8.25 ft')
+    expect(unitSummary(old)).toContain('103 × 82 in')
+  })
+  it('asks for feet or inches in the error message', () => {
+    expect(validateForm({ ...ft('', ''), name: 'x' })).toBe('Enter height and width in feet.')
+    expect(validateForm({ ...ft('', ''), name: 'x', measure: 'in' })).toBe('Enter height and width in inches.')
+  })
 })

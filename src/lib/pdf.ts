@@ -6,7 +6,7 @@ import { buildPdfModel } from './pdfModel'
 const PAGE_W = 210
 const PAGE_H = 297
 const MARGIN = 12
-const HEADER_BOTTOM = 28 // red rule sits here
+const HEADER_BOTTOM = 39 // red rule sits here (below the logo and contact lines)
 const FOOTER_Y = 288
 const CONTENT_BOTTOM = 280
 
@@ -27,9 +27,9 @@ export async function buildPdf(e: Estimate, logoDataUrl: string): Promise<Uint8A
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
   doc.setTextColor(...BLACK)
-  doc.text('Project estimation', PAGE_W / 2, 37, { align: 'center' })
+  doc.text('Project estimation', PAGE_W / 2, HEADER_BOTTOM + 9, { align: 'center' })
 
-  let y = 46
+  let y = HEADER_BOTTOM + 18
   const leftW = PAGE_W - 2 * MARGIN - 32
   doc.setFontSize(11)
   const customer = doc.splitTextToSize(m.header.customer, leftW) as string[]
@@ -181,6 +181,19 @@ export async function buildPdf(e: Estimate, logoDataUrl: string): Promise<Uint8A
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p)
     doc.addImage(logoDataUrl, 'PNG', MARGIN, 6, 20, 20)
+    // Contact lines directly under the logo.
+    doc.setFontSize(8.5)
+    ;[
+      ['Contact:', m.contact.name],
+      ['Phone:', m.contact.phone],
+    ].forEach(([label, value], i) => {
+      const ly = 30.2 + i * 3.9
+      doc.setTextColor(...BLACK)
+      doc.setFont('helvetica', 'bold')
+      doc.text(label, MARGIN, ly)
+      doc.setFont('helvetica', 'normal')
+      doc.text(value, MARGIN + doc.getTextWidth(label) + 1.8, ly)
+    })
     doc.setDrawColor(...RED)
     doc.setLineWidth(0.7)
     doc.line(MARGIN, HEADER_BOTTOM, PAGE_W - MARGIN, HEADER_BOTTOM)

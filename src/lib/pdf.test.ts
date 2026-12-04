@@ -23,6 +23,9 @@ describe('pdf model', () => {
     expect(m.addOnRows[0].sno).toBe('1')
     expect(m.extras).toEqual([])
   })
+  it('carries the contact name and phone for every page', () => {
+    expect(buildPdfModel(e).contact).toEqual({ name: 'Siva Krishna Sunkara', phone: '+91 9154327990' })
+  })
   it('adds discount and GST rows only when entered', () => {
     const m = buildPdfModel({ ...e, discount: { type: 'amount', value: 50000 }, gstPercent: 18 })
     expect(m.extras.map((x) => x.label)).toEqual(['Less: Discount', 'Amount after discount', 'GST @ 18%', 'Total payable'])

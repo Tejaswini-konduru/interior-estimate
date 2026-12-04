@@ -3,9 +3,13 @@ import { newId } from './id'
 import { unitPrice, unitSft } from './calc'
 
 /** All fields are strings while typing; converted to a Unit on save. */
+export type Measure = 'ft' | 'in'
+
 export interface UnitForm {
   name: string
   mode: PricingMode
+  /** What height and width are typed in. */
+  measure: Measure
   height: string
   width: string
   rate: string
@@ -16,10 +20,11 @@ export interface UnitForm {
   note: string
 }
 
-export function emptyForm(rate?: number): UnitForm {
+export function emptyForm(rate?: number, measure: Measure = 'ft'): UnitForm {
   return {
     name: '',
     mode: 'per_sft',
+    measure,
     height: '',
     width: '',
     rate: rate ? String(rate) : '',
@@ -41,12 +46,59 @@ export function parseNum(s: string): number | undefined {
 
 const str = (n: number | undefined) => (n === undefined ? '' : String(n))
 
+const round = (n: number, places: number) => {
+  const k = 10 ** places
+  return Math.round(n * k) / k
+}
+
+/** Size typed in feet or inches -> inches (what is stored and printed). */
+export function toInches(value: number | undefined, measure: Measure): number | undefined {
+  if (value === undefined) return undefined
+  return measure === 'ft' ? round(value * 12, 2) : value
+}
+
+/** Inches -> the number to show in the chosen unit. */
+export function fromInches(inches: number | undefined, measure: Measure): string {
+  if (inches === undefined) return ''
+  return measure === 'ft' ? String(round(inches / 12, 4)) : String(inches)
+}
+
+/** Switch the unit of a form, converting what is already typed so the size stays the same. */
+export function convertMeasure(f: UnitForm, to: Measure): UnitForm {
+  if (f.measure === to) return f
+  const conv = (s: string) => {
+    const n = parseNum(s)
+    return n === undefined ? s : fromInches(toInches(n, f.measure), to)
+  }
+  return { ...f, measure: to, height: conv(f.height), width: conv(f.width) }
+}
+
+const MEASURE_KEY = 'janvi.measure'
+
+/** The unit used last on this device (feet the first time). */
+export function getLastMeasure(): Measure {
+  try {
+    return localStorage.getItem(MEASURE_KEY) === 'in' ? 'in' : 'ft'
+  } catch {
+    return 'ft'
+  }
+}
+
+export function rememberMeasure(m: Measure): void {
+  try {
+    localStorage.setItem(MEASURE_KEY, m)
+  } catch {
+    // storage unavailable: skip silently
+  }
+}
+
 export function formFromUnit(u: Unit): UnitForm {
   return {
     name: u.name,
     mode: u.mode,
-    height: str(u.heightIn),
-    width: str(u.widthIn),
+    measure: u.measureUnit ?? 'in',
+    height: fromInches(u.heightIn, u.measureUnit ?? 'in'),
+    width: fromInches(u.widthIn, u.measureUnit ?? 'in'),
     rate: str(u.rate),
     qty: String(u.qty ?? 1),
     fixedPrice: str(u.fixedPrice),
@@ -59,21 +111,23 @@ export function formFromUnit(u: Unit): UnitForm {
 export function formToUnit(f: UnitForm, id: string = newId()): Unit {
   const qty = parseNum(f.qty) ?? 1
   const base: Unit = { id, name: f.name.trim(), mode: f.mode, qty, note: f.note.trim() || undefined }
-  const h = parseNum(f.height)
-  const w = parseNum(f.width)
+  const h = toInches(parseNum(f.height), f.measure)
+  const w = toInches(parseNum(f.width), f.measure)
+  const sized = h !== undefined || w !== undefined ? { measureUnit: f.measure } : {}
   switch (f.mode) {
     case 'per_sft':
       return {
         ...base,
         heightIn: h,
         widthIn: w,
+        ...sized,
         rate: parseNum(f.rate),
         ...(f.sftManual ? { sft: parseNum(f.sft), sftOverridden: true } : {}),
       }
     case 'qty_price':
       return { ...base, rate: parseNum(f.rate) }
     case 'fixed':
-      return { ...base, heightIn: h, widthIn: w, fixedPrice: parseNum(f.fixedPrice) }
+      return { ...base, heightIn: h, widthIn: w, ...sized, fixedPrice: parseNum(f.fixedPrice) }
   }
 }
 
@@ -93,7 +147,7 @@ export function validateForm(f: UnitForm): string | null {
       if (f.sftManual) {
         if (!((parseNum(f.sft) ?? 0) > 0)) return 'Enter the sft.'
       } else if (!((parseNum(f.height) ?? 0) > 0) || !((parseNum(f.width) ?? 0) > 0)) {
-        return 'Enter height and width in inches.'
+        return `Enter height and width in ${f.measure === 'ft' ? 'feet' : 'inches'}.`
       }
       if (!((parseNum(f.rate) ?? 0) > 0)) return 'Enter the rate per sft.'
       return null
@@ -145,7 +199,12 @@ export function suggestionsFor(room: Pick<Room, 'key' | 'kind'>): UnitSuggestion
 
 /** One-line description of how a unit was priced, for lists. */
 export function unitSummary(u: Unit): string {
-  const size = u.heightIn && u.widthIn ? `${u.heightIn} × ${u.widthIn} in` : ''
+  const size =
+    u.heightIn && u.widthIn
+      ? u.measureUnit === 'ft'
+        ? `${fromInches(u.heightIn, 'ft')} × ${fromInches(u.widthIn, 'ft')} ft`
+        : `${u.heightIn} × ${u.widthIn} in`
+      : ''
   const qtyTxt = u.qty > 1 ? ` × ${u.qty}` : ''
   const money = (n: number | undefined) => `₹${new Intl.NumberFormat('en-IN').format(n ?? 0)}`
   switch (u.mode) {
