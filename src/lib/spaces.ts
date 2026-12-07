@@ -6,34 +6,46 @@ export type PropertyType = Estimate['propertyType']
 export interface SpaceDef {
   key: string
   name: string
-  villaOnly?: boolean
+  /** Property types this space is offered for */
+  types: PropertyType[]
   defaultOn: boolean
 }
 
+const RES: PropertyType[] = ['apartment', 'villa']
+
 /** Standard spaces that are simple on/off toggles. Bedrooms and bathrooms are counters. */
 export const TOGGLE_SPACES: SpaceDef[] = [
-  { key: 'living', name: 'Living and hall', defaultOn: true },
-  { key: 'kitchen', name: 'Kitchen', defaultOn: true },
-  { key: 'pooja', name: 'Pooja', defaultOn: true },
-  { key: 'dining', name: 'Dining and crockery', defaultOn: true },
-  { key: 'utility', name: 'Utility', defaultOn: false },
-  { key: 'balcony', name: 'Balcony', defaultOn: false },
-  { key: 'staircase', name: 'Staircase', villaOnly: true, defaultOn: true },
-  { key: 'second_living', name: 'Second living', villaOnly: true, defaultOn: false },
-  { key: 'terrace', name: 'Terrace and balcony', villaOnly: true, defaultOn: false },
-  { key: 'car_porch', name: 'Car porch', villaOnly: true, defaultOn: false },
+  { key: 'living', name: 'Living and hall', types: RES, defaultOn: true },
+  { key: 'kitchen', name: 'Kitchen', types: RES, defaultOn: true },
+  { key: 'pooja', name: 'Pooja', types: ['apartment', 'villa', 'commercial'], defaultOn: true },
+  { key: 'dining', name: 'Dining and crockery', types: RES, defaultOn: true },
+  { key: 'utility', name: 'Utility', types: RES, defaultOn: false },
+  { key: 'balcony', name: 'Balcony', types: RES, defaultOn: false },
+  { key: 'staircase', name: 'Staircase', types: ['villa'], defaultOn: true },
+  { key: 'second_living', name: 'Second living', types: ['villa'], defaultOn: false },
+  { key: 'terrace', name: 'Terrace and balcony', types: ['villa'], defaultOn: false },
+  { key: 'car_porch', name: 'Car porch', types: ['villa'], defaultOn: false },
+  { key: 'reception', name: 'Reception / Waiting', types: ['commercial'], defaultOn: true },
+  { key: 'md_room', name: 'MD / Director room', types: ['commercial'], defaultOn: true },
+  { key: 'conference', name: 'Conference hall', types: ['commercial'], defaultOn: true },
+  { key: 'workstations', name: 'Workstations / Open office', types: ['commercial'], defaultOn: true },
+  { key: 'pantry', name: 'Pantry / Kitchen', types: ['commercial'], defaultOn: true },
+  { key: 'store', name: 'Store / Server room', types: ['commercial'], defaultOn: false },
+  { key: 'showroom', name: 'Display / Showroom floor', types: ['commercial'], defaultOn: false },
 ]
 
 export const QUICK_PICK_SPACES = ['Study room', 'Home theatre', 'Puja room', 'Store room', 'Terrace', 'Gym', 'Servant room']
 
 export const bedroomName = (i: number) => (i === 1 ? 'Master bedroom' : `Bedroom ${i}`)
-export const bathroomsName = (n: number) => `Bathrooms (${n})`
+export const cabinName = (i: number) => `Cabin ${i}`
+export const bathroomsName = (n: number, type: PropertyType = 'apartment') => `${type === 'commercial' ? 'Washrooms' : 'Bathrooms'} (${n})`
 
 export interface SetupState {
   propertyType: PropertyType
   spaces: string[]
   bedroomCount: number
   bathroomCount: number
+  cabinCount?: number
   customSpaces: CustomSpace[]
 }
 
@@ -49,19 +61,23 @@ export function setupOf(e: Estimate): SetupState {
     spaces: e.spaces,
     bedroomCount: e.bedroomCount,
     bathroomCount: e.bathroomCount,
+    cabinCount: e.cabinCount ?? 0,
     customSpaces: e.customSpaces,
   }
 }
 
 export function defaultSpaces(type: PropertyType): string[] {
-  return TOGGLE_SPACES.filter((s) => s.defaultOn && (!s.villaOnly || type === 'villa')).map((s) => s.key)
+  return TOGGLE_SPACES.filter((s) => s.defaultOn && s.types.includes(type)).map((s) => s.key)
 }
 
 export function availableSpaces(type: PropertyType): SpaceDef[] {
-  return TOGGLE_SPACES.filter((s) => !s.villaOnly || type === 'villa')
+  return TOGGLE_SPACES.filter((s) => s.types.includes(type))
 }
 
 const ROOM_ORDER_AFTER_BATHS = ['pooja', 'dining', 'utility', 'balcony', 'staircase', 'second_living', 'terrace', 'car_porch']
+const COMMERCIAL_BEFORE_CABINS = ['reception', 'md_room']
+const COMMERCIAL_AFTER_CABINS = ['conference', 'workstations', 'pantry']
+const COMMERCIAL_AFTER_WASH = ['pooja', 'store', 'showroom']
 
 /** The rooms an estimate should have, in default order. */
 export function desiredRooms(s: SetupState): RoomSpec[] {
@@ -69,13 +85,21 @@ export function desiredRooms(s: SetupState): RoomSpec[] {
   const out: RoomSpec[] = []
   const add = (key: string) => {
     const d = TOGGLE_SPACES.find((x) => x.key === key)
-    if (d && on.has(key) && (!d.villaOnly || s.propertyType === 'villa')) out.push({ key, name: d.name, kind: 'standard' })
+    if (d && on.has(key) && d.types.includes(s.propertyType)) out.push({ key, name: d.name, kind: 'standard' })
   }
-  add('living')
-  add('kitchen')
-  for (let i = 1; i <= s.bedroomCount; i++) out.push({ key: `bedroom-${i}`, name: bedroomName(i), kind: 'bedroom' })
-  if (s.bathroomCount > 0) out.push({ key: 'bathrooms', name: bathroomsName(s.bathroomCount), kind: 'bathroom' })
-  ROOM_ORDER_AFTER_BATHS.forEach(add)
+  if (s.propertyType === 'commercial') {
+    COMMERCIAL_BEFORE_CABINS.forEach(add)
+    for (let i = 1; i <= (s.cabinCount ?? 0); i++) out.push({ key: `cabin-${i}`, name: cabinName(i), kind: 'standard' })
+    COMMERCIAL_AFTER_CABINS.forEach(add)
+    if (s.bathroomCount > 0) out.push({ key: 'bathrooms', name: bathroomsName(s.bathroomCount, 'commercial'), kind: 'bathroom' })
+    COMMERCIAL_AFTER_WASH.forEach(add)
+  } else {
+    add('living')
+    add('kitchen')
+    for (let i = 1; i <= s.bedroomCount; i++) out.push({ key: `bedroom-${i}`, name: bedroomName(i), kind: 'bedroom' })
+    if (s.bathroomCount > 0) out.push({ key: 'bathrooms', name: bathroomsName(s.bathroomCount), kind: 'bathroom' })
+    ROOM_ORDER_AFTER_BATHS.forEach(add)
+  }
   for (const c of s.customSpaces) out.push({ key: `custom:${c.id}`, name: c.name, kind: 'custom' })
   return out
 }
@@ -125,13 +149,25 @@ export function roomsLost(e: Estimate, patch: Partial<SetupState>): Room[] {
   return e.rooms.filter((r) => !keys.has(r.key) && r.units.length > 0)
 }
 
-/** Setup patch for switching between Apartment and Villa. */
+/** Setup patch for switching between Apartment, Villa and Commercial. */
 export function patchForType(e: Estimate, type: PropertyType): Partial<SetupState> {
-  const villaKeys = TOGGLE_SPACES.filter((s) => s.villaOnly).map((s) => s.key)
+  const from = e.propertyType
+  if (from === type) return { propertyType: type }
+  if (type === 'commercial' || from === 'commercial') {
+    // Different kind of space list: start from the new type's defaults.
+    return {
+      propertyType: type,
+      spaces: defaultSpaces(type),
+      bedroomCount: type === 'commercial' ? 0 : Math.max(1, e.bedroomCount),
+      cabinCount: type === 'commercial' ? Math.max(3, e.cabinCount ?? 0) : 0,
+      bathroomCount: Math.max(1, e.bathroomCount),
+    }
+  }
+  const villaKeys = TOGGLE_SPACES.filter((s) => !s.types.includes('apartment')).map((s) => s.key)
   if (type === 'apartment') {
     return { propertyType: type, spaces: e.spaces.filter((k) => !villaKeys.includes(k)) }
   }
-  const add = TOGGLE_SPACES.filter((s) => s.villaOnly && s.defaultOn).map((s) => s.key)
+  const add = TOGGLE_SPACES.filter((s) => !s.types.includes('apartment') && s.types.includes('villa') && s.defaultOn).map((s) => s.key)
   return { propertyType: type, spaces: Array.from(new Set([...e.spaces, ...add])) }
 }
 
@@ -165,7 +201,7 @@ export function inferSetup(
       key = `bedroom-${n}`
       kind = 'bedroom'
       bedroomCount = Math.max(bedroomCount, n)
-    } else if (/^bathrooms?\b/i.test(name)) {
+    } else if (/^(bathrooms?|washrooms?)\b/i.test(name)) {
       key = 'bathrooms'
       kind = 'bathroom'
       const m = /(\d+)/.exec(name)

@@ -76,3 +76,35 @@ export function togglePrefix(text: string, start: number, end: number, prefix: '
   const block = changed.join('\n')
   return { text: text.slice(0, lineStart) + block + text.slice(lineEnd), start: lineStart, end: lineStart + block.length }
 }
+
+function swap(text: string, from: string, to: string): string {
+  if (!text.includes(from)) throw new Error(`Commercial scope wording not found: ${from}`)
+  return text.replace(from, to)
+}
+
+/** Standard scope wording for commercial spaces (from the office estimate). */
+export function commercialScopeText(base: string = DEFAULT_SCOPE_TEXT): string {
+  let t = base
+  const tryswap = (a: string, b: string) => {
+    if (t.includes(a)) t = swap(t, a, b)
+  }
+  tryswap('We use 19mm SIAMPLY CLUB 111 (IS:710 BWP Grade) plywood for all box work.', 'We use 12 mm plywood for panelling and 19 mm SIAMPLY CLUB 111 (IS:710 BWP Grade) plywood for all box work.')
+  tryswap('We use 1.5mm Premium Acrylic Sheets for all shutters', 'We use 1 mm laminate and 1.5mm Premium Acrylic Sheets for all shutters')
+  tryswap('## 4. Veneer Finish', '## 4. Laminate Finish')
+  tryswap('We use 4mm Natural Premium Veneer for TV units, wall paneling, and partitions.', 'We use 1 mm Premium Laminate for TV units, wall paneling, and partitions.')
+  tryswap('- 4mm Thick Natural Veneer', '- 1 mm Thick Premium Laminate')
+  tryswap('- 50:50 Glossy & Matte Polish Finish (as per design requirement)', '- Gloss / Matte Finish (as per design requirement)')
+  tryswap('- Rich Natural Wood Texture', '- Wide Range of Wood-Grain & Colour Options')
+  tryswap('- High-Quality Protective Polish Coating', '- Scratch & Moisture Resistant Surface')
+  tryswap('Ensures a luxury natural wood appearance, elegant finish, and long-lasting durability.', 'Ensures an elegant finish and long-lasting durability.')
+  tryswap('- Child-Safe Corner Finishing\n', '')
+  tryswap(', especially for homes with children.', '.')
+  tryswap('the flat will be handed over', 'the space will be handed over')
+  tryswap('- Balconies cleaned and finished\n', '')
+  tryswap('Kitchen appliances such as chimney, hob, oven, microwave, refrigerator, and other electronic items', 'Pantry and kitchen appliances such as hob, oven, microwave, refrigerator, and other electronic items')
+  tryswap('Thanking you once again for your trust and support.', 'NOTE - We are not providing furniture in this estimate.\n\nThanking you once again for your trust and support.')
+  if (!/furniture/i.test(t)) t = `${t.trimEnd()}\n\nNOTE - We are not providing furniture in this estimate.`
+  return t
+}
+
+export const COMMERCIAL_SCOPE_TEXT = commercialScopeText()

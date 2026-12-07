@@ -20,6 +20,7 @@ export function EditDetailsSheet({ estimate, onSave, onClose }: Props) {
 
   const missing = !customerName.trim() || !projectName.trim() || !houseNo.trim()
   const villa = estimate.propertyType === 'villa'
+  const commercial = estimate.propertyType === 'commercial'
 
   const save = () => {
     setTried(true)
@@ -54,11 +55,11 @@ export function EditDetailsSheet({ estimate, onSave, onClose }: Props) {
         </label>
         <div className="flex gap-3">
           <label className="flex-1">
-            {label('House or flat no', true)}
+            {label(commercial ? 'Shop or office no' : 'House or flat no', true)}
             <input className={`field ${err(houseNo)}`} value={houseNo} onChange={(e) => setHouseNo(e.target.value)} />
           </label>
           <label className="flex-1">
-            {label(villa ? 'Address' : 'Block or tower')}
+            {label(commercial ? 'Building or address' : villa ? 'Address' : 'Block or tower')}
             <input className="field" value={blockOrAddress} onChange={(e) => setBlockOrAddress(e.target.value)} />
           </label>
         </div>

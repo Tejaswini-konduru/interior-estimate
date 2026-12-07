@@ -56,8 +56,10 @@ export interface Estimate {
   blockOrAddress?: string
   /** ISO date yyyy-mm-dd */
   date: string
-  propertyType: 'apartment' | 'villa'
+  propertyType: 'apartment' | 'villa' | 'commercial'
   bedroomCount: number
+  /** Cabins (commercial only) */
+  cabinCount?: number
   bathroomCount: number
   /** Switched-on standard spaces (living, kitchen, pooja ...). Bedrooms and bathrooms use the counts. */
   spaces: string[]

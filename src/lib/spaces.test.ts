@@ -129,3 +129,40 @@ describe('migrating Phase 1 estimates (rooms without keys)', () => {
     expect(again.rooms).toHaveLength(9)
   })
 })
+
+describe('commercial', () => {
+  const comm = () => createEstimate({ customerName: 'R', projectName: 'Office interior work', houseNo: 'Office 204', date: '2026-12-01', propertyType: 'commercial' })
+  it('starts with office spaces, 3 cabins, 1 washroom group, no bedrooms', () => {
+    expect(comm().rooms.map((r) => r.name)).toEqual([
+      'Reception / Waiting',
+      'MD / Director room',
+      'Cabin 1',
+      'Cabin 2',
+      'Cabin 3',
+      'Conference hall',
+      'Workstations / Open office',
+      'Pantry / Kitchen',
+      'Washrooms (1)',
+      'Pooja',
+    ])
+  })
+  it('uses the commercial add-on list, all off', () => {
+    const e = comm()
+    expect(e.addOns.every((a) => !a.enabled)).toBe(true)
+    expect(e.addOns.some((a) => /Flooring/.test(a.name))).toBe(true)
+  })
+  it('switching type swaps the space list and keeps nothing residential', () => {
+    const a = fresh()
+    const c = applySetup(a, patchForType(a, 'commercial'))
+    expect(c.rooms.some((r) => r.kind === 'bedroom')).toBe(false)
+    expect(c.rooms.map((r) => r.name)).toContain('Conference hall')
+    const back = applySetup(c, patchForType(c, 'apartment'))
+    expect(back.rooms.map((r) => r.name)).toContain('Master bedroom')
+    expect(back.rooms.map((r) => r.name)).not.toContain('Cabin 1')
+  })
+  it('cabin count changes rooms; washroom name is imported back', () => {
+    const e = applySetup(comm(), { cabinCount: 5 })
+    expect(e.rooms.filter((r) => r.key.startsWith('cabin-'))).toHaveLength(5)
+    expect(inferSetup([{ id: 'x', key: '', name: 'Washrooms (2)', kind: 'standard', units: [] }]).bathroomCount).toBe(2)
+  })
+})

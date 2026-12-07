@@ -188,12 +188,29 @@ const SUGGESTIONS: Record<string, UnitSuggestion[]> = {
   pooja: [s('Pooja unit')],
   dining: [s('Crockery base'), s('Crockery unit')],
   bathrooms: [s('Hand wash with storage mirror', 'fixed'), s('Glass partition', 'qty_price')],
+  reception: [s('Reception desk back wall'), s('Logo wall', 'fixed'), s('Waiting seating wall'), s('False ceiling', 'fixed')],
+  md_room: [s('MD room wall panelling'), s('Wardrobe'), s('Back wall unit'), s('Glass partition'), s('A/C units', 'qty_price')],
+  conference: [
+    s('Conference hall wall partition'),
+    s('Glass partition'),
+    s('Wall panelling'),
+    s('TV / Display wall'),
+    s('False ceiling', 'fixed'),
+    s('Storage unit'),
+    s('A/C units', 'qty_price'),
+  ],
+  workstations: [s('Workstation partition'), s('Storage unit'), s('Glass rooms', 'qty_price'), s('A/C units', 'qty_price')],
+  pantry: [s('Pantry unit', 'fixed'), s('Kitchen base'), s('Kitchen middle'), s('Kitchen loft'), s('Tandem baskets', 'qty_price')],
+  store: [s('Storage unit'), s('Rack unit')],
+  showroom: [s('Display unit'), s('Wall panelling'), s('Counter', 'fixed'), s('Glass rooms', 'qty_price')],
+  cabin: [s('Cabin wall panelling'), s('Storage unit'), s('Partition'), s('Glass partition'), s('A/C units', 'qty_price')],
 }
 
 /** Quick-pick unit names for a room. Custom spaces and others have none. */
 export function suggestionsFor(room: Pick<Room, 'key' | 'kind'>): UnitSuggestion[] {
   if (room.kind === 'bedroom') return SUGGESTIONS.bedroom
   if (room.key === 'bathrooms') return SUGGESTIONS.bathrooms
+  if (room.key.startsWith('cabin-')) return SUGGESTIONS.cabin
   return SUGGESTIONS[room.key] ?? []
 }
 

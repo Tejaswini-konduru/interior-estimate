@@ -44,6 +44,7 @@ function SetupInner({ e }: { e: Estimate }) {
     change({ spaces: on ? [...e.spaces, key] : e.spaces.filter((k) => k !== key) })
 
   const villa = e.propertyType === 'villa'
+  const commercial = e.propertyType === 'commercial'
   const spaces = availableSpaces(e.propertyType)
   const get = (key: string) => spaces.find((s) => s.key === key)!
   const toggleRow = (key: string) => {
@@ -57,11 +58,12 @@ function SetupInner({ e }: { e: Estimate }) {
     <div className="app-frame">
       <Header title="Property setup" back={`/estimate/${e.id}/details`} right={<SavedBadge step={2} />} />
       <main className="flex flex-1 flex-col gap-2 px-4 pt-4">
-        <div role="radiogroup" aria-label="Property type" className="grid grid-cols-2 gap-1 rounded-lg bg-chip p-1 text-[15px]">
+        <div role="radiogroup" aria-label="Property type" className="grid grid-cols-3 gap-1 rounded-lg bg-chip p-1 text-[15px]">
           {(
             [
               ['apartment', 'Apartment'],
               ['villa', 'Villa'],
+              ['commercial', 'Commercial'],
             ] as const
           ).map(([t, label]) => (
             <button
@@ -77,32 +79,54 @@ function SetupInner({ e }: { e: Estimate }) {
         </div>
 
         <h2 className="mt-2 text-xs text-muted">Spaces included</h2>
-        {toggleRow('living')}
-        {toggleRow('kitchen')}
-        <StepperRow
-          label="Bedrooms"
-          hint={e.bedroomCount > 0 ? `Master bedroom${e.bedroomCount > 1 ? `, Bedroom 2${e.bedroomCount > 2 ? ` to ${e.bedroomCount}` : ''}` : ''}` : 'None'}
-          value={e.bedroomCount}
-          onChange={(n) => change({ bedroomCount: n })}
-        />
-        <StepperRow
-          label="Bathrooms"
-          hint="Grouped as one room"
-          value={e.bathroomCount}
-          onChange={(n) => change({ bathroomCount: n })}
-        />
-        {toggleRow('pooja')}
-        {toggleRow('dining')}
-        {toggleRow('utility')}
-        {toggleRow('balcony')}
-        {villa ? (
+        {commercial ? (
           <>
-            {toggleRow('staircase')}
-            {toggleRow('second_living')}
-            {toggleRow('terrace')}
-            {toggleRow('car_porch')}
+            {toggleRow('reception')}
+            {toggleRow('md_room')}
+            <StepperRow
+              label="Cabins"
+              hint={(e.cabinCount ?? 0) > 0 ? `Cabin 1${(e.cabinCount ?? 0) > 1 ? ` to ${e.cabinCount}` : ''}` : 'None'}
+              value={e.cabinCount ?? 0}
+              onChange={(n) => change({ cabinCount: n })}
+            />
+            {toggleRow('conference')}
+            {toggleRow('workstations')}
+            {toggleRow('pantry')}
+            <StepperRow label="Washrooms" hint="Grouped as one room" value={e.bathroomCount} onChange={(n) => change({ bathroomCount: n })} />
+            {toggleRow('pooja')}
+            {toggleRow('store')}
+            {toggleRow('showroom')}
           </>
-        ) : null}
+        ) : (
+          <>
+            {toggleRow('living')}
+            {toggleRow('kitchen')}
+            <StepperRow
+              label="Bedrooms"
+              hint={e.bedroomCount > 0 ? `Master bedroom${e.bedroomCount > 1 ? `, Bedroom 2${e.bedroomCount > 2 ? ` to ${e.bedroomCount}` : ''}` : ''}` : 'None'}
+              value={e.bedroomCount}
+              onChange={(n) => change({ bedroomCount: n })}
+            />
+            <StepperRow
+              label="Bathrooms"
+              hint="Grouped as one room"
+              value={e.bathroomCount}
+              onChange={(n) => change({ bathroomCount: n })}
+            />
+            {toggleRow('pooja')}
+            {toggleRow('dining')}
+            {toggleRow('utility')}
+            {toggleRow('balcony')}
+            {villa ? (
+              <>
+                {toggleRow('staircase')}
+                {toggleRow('second_living')}
+                {toggleRow('terrace')}
+                {toggleRow('car_porch')}
+              </>
+            ) : null}
+          </>
+        )}
 
         <h2 className="mt-2 text-xs text-muted">Custom spaces</h2>
         {e.customSpaces.map((c) => (

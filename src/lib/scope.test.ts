@@ -50,3 +50,13 @@ describe('Heading and Bullet buttons', () => {
     expect(togglePrefix('- item', 2, 2, '## ').text).toBe('## item')
   })
 })
+
+describe('commercial scope', () => {
+  it('uses laminate wording and the furniture note', async () => {
+    const { COMMERCIAL_SCOPE_TEXT } = await import('./scope')
+    expect(COMMERCIAL_SCOPE_TEXT).toContain('## 4. Laminate Finish')
+    expect(COMMERCIAL_SCOPE_TEXT).toContain('12 mm plywood for panelling')
+    expect(COMMERCIAL_SCOPE_TEXT).toContain('not providing furniture')
+    expect(COMMERCIAL_SCOPE_TEXT).not.toMatch(/Veneer|children|Balconies/)
+  })
+})

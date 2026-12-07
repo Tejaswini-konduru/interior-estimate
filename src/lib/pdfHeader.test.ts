@@ -19,3 +19,9 @@ describe('PDF header block', () => {
     expect(headerLines({ ...base, propertyType: 'villa', blockOrAddress: '12 Lake Road' }).location).toBe('LOCATION: 12 Lake Road')
   })
 })
+
+describe('commercial header', () => {
+  it('prints the office number and address without "flat no"', () => {
+    expect(headerLines({ ...base, propertyType: 'commercial', houseNo: 'Office 204', blockOrAddress: 'Near Hailand, Amaravati' }).location).toBe('LOCATION: Office 204, Near Hailand, Amaravati')
+  })
+})

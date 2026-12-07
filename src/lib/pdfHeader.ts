@@ -9,7 +9,9 @@ export function headerLines(e: HeaderSource) {
   const loc =
     e.propertyType === 'villa'
       ? e.blockOrAddress || e.houseNo
-      : [e.blockOrAddress, e.houseNo ? `flat no-${e.houseNo}` : ''].filter(Boolean).join(', ')
+      : e.propertyType === 'commercial'
+        ? [e.houseNo, e.blockOrAddress].filter(Boolean).join(', ')
+        : [e.blockOrAddress, e.houseNo ? `flat no-${e.houseNo}` : ''].filter(Boolean).join(', ')
   return {
     customer,
     location: `LOCATION: ${loc}`.trim(),
