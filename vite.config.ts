@@ -14,8 +14,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-64.png'],
       manifest: {
-        name: 'Janvi Interiors Estimate',
-        short_name: 'Janvi Estimate',
+        name: 'Janvi Interiors',
+        short_name: 'Janvi Interiors',
         description: 'Interior design estimates for Janvi Interiors',
         theme_color: '#0B0B0B',
         background_color: '#0B0B0B',

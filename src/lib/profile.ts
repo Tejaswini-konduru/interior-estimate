@@ -130,8 +130,8 @@ export function applyTheme(p: Profile): void {
   root.setProperty('--c-on-gold', p.theme.onAccent)
   if (p.source === 'legacy') {
     // The Janvi install keeps its own title, icon and manifest exactly as before.
-    document.title = 'Janvi Interiors Estimate'
-    setMeta('apple-mobile-web-app-title', 'Janvi Estimate')
+    document.title = 'Janvi Interiors'
+    setMeta('apple-mobile-web-app-title', 'Janvi Interiors')
     return
   }
   document.title = `${p.businessName} Estimate`
