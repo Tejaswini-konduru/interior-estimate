@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Header } from '../components/Header'
 import { LogoSetup } from '../components/LogoSetup'
 import { useBrand } from '../lib/brand'
@@ -84,7 +83,7 @@ export default function BusinessProfile() {
 
   return (
     <div className="app-frame">
-      <Header title="Business profile" back="/" right={msg} />
+      <Header title="Business profile" back="/settings" right={msg} />
       <main className="flex flex-1 flex-col gap-3 px-4 pb-8 pt-4">
         <section className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
           <img src={brand.logoUrl} alt="Logo" className={`h-16 w-16 bg-white object-contain ${brand.round ? 'rounded-full' : 'rounded-xl'}`} />
@@ -133,13 +132,6 @@ export default function BusinessProfile() {
             </div>
           </section>
         ) : null}
-
-        <Link to="/settings/scope" className="btn-outline justify-between">
-          Standard scope of work <span aria-hidden>›</span>
-        </Link>
-        <Link to="/settings/addons" className="btn-outline justify-between">
-          Default add-ons &amp; prices <span aria-hidden>›</span>
-        </Link>
 
         <section className="rounded-lg border border-line bg-surface p-3">
           <p className="font-medium">Setup file</p>

@@ -17,7 +17,7 @@ export default function DefaultAddOns() {
 
   return (
     <div className="app-frame">
-      <Header title="Default add-ons" back="/settings/profile" right="Saved automatically" />
+      <Header title="Default add-ons" back="/settings" right="Saved automatically" />
       <main className="flex flex-1 flex-col gap-3 px-4 pb-8 pt-4">
         <p className="text-xs text-muted">The additional works every <b className="text-fg">new</b> estimate starts with (all switched off). Estimates you already made are not changed.</p>
         {list.length === 0 ? <p className="rounded-lg bg-chip px-3 py-2 text-sm text-muted">No add-ons yet. Add your usual extra works, such as ceiling, electrical, paint or flooring.</p> : null}

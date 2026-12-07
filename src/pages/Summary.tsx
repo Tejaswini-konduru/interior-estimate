@@ -219,10 +219,14 @@ function SummaryInner({ e }: { e: Estimate }) {
           </div>
         </section>
 
+        </fieldset>
+
+        <fieldset disabled={isFinal} className="contents">
         <SwitchRow label="Include terms and conditions" hint="Adds the terms page to the PDF" checked={e.includeTerms} onChange={(v) => set({ includeTerms: v })} />
         {e.includeTerms ? (
           <section aria-label="Scope of work" className="rounded-lg border border-gold bg-surface p-3">
-            <p className="text-sm font-medium">Scope of work &amp; material specifications</p>
+            <p className="text-sm font-medium">Scope of work &amp; material specifications for this project</p>
+            <p className="mt-0.5 text-[11px] text-muted">Last check before the PDF: change the materials, brands and payment terms for this project. This estimate only; your standard text in Settings is not changed.</p>
             <p className="mb-2 mt-1">
               <span className={scopeEdited ? 'badge-draft' : 'badge-start'}>{scopeEdited ? 'Edited' : 'Standard text'}</span>
             </p>

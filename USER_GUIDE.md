@@ -24,7 +24,7 @@ On the first screen (Customer details) choose **Apartment**, **Villa** or **Comm
 
 ## Business profile (logo, colours, contact)
 
-Home > Business profile, logo & colours. Change the logo (upload one or create one from your name), colours, business name, contact, standard scope of work, default add-ons, and share or import a setup file. See NEW_DESIGNER_SETUP.md for onboarding another designer.
+Home > Settings > Business profile, logo & colours. Change the logo (upload one or create one from your name), colours, business name, contact, standard scope of work, default add-ons, and share or import a setup file. See NEW_DESIGNER_SETUP.md for onboarding another designer.
 
 ## Module 2: Projects & Finance
 

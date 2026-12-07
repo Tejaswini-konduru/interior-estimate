@@ -14,7 +14,7 @@ function Inner({ initial, original }: { initial: string; original: string }) {
     <div className="app-frame">
       <Header
         title="Standard scope of work"
-        back="/"
+        back="/settings"
         right={<span className={edited ? 'rounded bg-gold px-1.5 py-0.5 text-[11px] font-medium text-on-gold' : ''}>{edited ? 'Edited' : '✓ Original'}</span>}
       />
       <p className="px-4 pt-3 text-xs text-muted">
@@ -30,7 +30,7 @@ function Inner({ initial, original }: { initial: string; original: string }) {
             className="btn-primary flex-1"
             onClick={async () => {
               await flush()
-              navigate('/')
+              navigate('/settings')
             }}
           >
             Done

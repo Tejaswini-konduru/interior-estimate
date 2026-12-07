@@ -13,7 +13,7 @@ function Inner({ initial }: { initial: Company }) {
 
   return (
     <div className="app-frame">
-      <Header title="Contact details" back="/" />
+      <Header title="Contact details" back="/settings" />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4">
         <p className="text-xs text-muted">Printed under the logo on every page of the PDF.</p>
         <label>
@@ -63,7 +63,7 @@ function Inner({ initial }: { initial: Company }) {
               setTried(true)
               if (bad) return
               await saveCompany({ name, phone })
-              navigate('/')
+              navigate('/settings')
             }}
           >
             Save

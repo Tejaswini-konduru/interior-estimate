@@ -29,7 +29,7 @@ export default function Home() {
 
   return (
     <div className="app-frame">
-      <Header title={brand?.name ?? ""} showLogo right="Admin" />
+      <Header title={brand?.name ?? ""} showLogo right={<Link to="/settings" aria-label="Settings" className="flex min-h-11 items-center gap-1 px-2 text-sm text-gold">⚙ Settings</Link>} />
       <main className="flex flex-1 flex-col gap-3 px-4 pb-6 pt-6">
         <div className="flex flex-col items-center gap-2 pb-2">
           {brand ? <img src={brand.logoUrl} alt={`${brand.name} logo`} className={`h-32 bg-white object-contain shadow-lg ${brand.round ? 'w-32 rounded-full' : 'max-w-[220px] rounded-2xl p-2'}`} /> : null}
@@ -58,24 +58,6 @@ export default function Home() {
             </div>
           ) : null}
         </Link>
-
-        <section aria-label="Standard text and company details" className="rounded-lg border border-gold bg-surface p-3 text-sm">
-          <p className="font-medium">Standard text &amp; company details</p>
-          <p className="mb-2 mt-0.5 text-[11px] text-muted">
-            What every new estimate starts with. Estimates you already made keep their own copy, so old quotes never change.
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <Link to="/settings/scope" className="btn-outline !min-h-10 text-[13px]">
-              Scope of work
-            </Link>
-            <Link to="/settings/contact" className="btn-outline !min-h-10 text-[13px]">
-              Contact details
-            </Link>
-          </div>
-          <Link to="/settings/profile" className="btn-outline mt-2 !min-h-10 text-[13px]">
-            Business profile, logo &amp; colours
-          </Link>
-        </section>
 
         {draft ? (
           <section className="mt-3">
