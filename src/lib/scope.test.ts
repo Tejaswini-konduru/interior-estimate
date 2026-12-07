@@ -60,3 +60,14 @@ describe('commercial scope', () => {
     expect(COMMERCIAL_SCOPE_TEXT).not.toMatch(/Veneer|children|Balconies/)
   })
 })
+
+describe('generic scope template', () => {
+  it('has no brand names or Janvi wording', async () => {
+    const { genericScopeText } = await import('./genericScope')
+    const t = genericScopeText('Studio Arka', 'Arjun')
+    expect(t).not.toMatch(/Janvi|SIAMPLY|Hettich|Saint Gobain|Asian|Siva/i)
+    expect(t).toContain('Studio Arka')
+    expect(t).toContain('(Arjun)')
+    expect(parseScope(t).length).toBeGreaterThan(20)
+  })
+})

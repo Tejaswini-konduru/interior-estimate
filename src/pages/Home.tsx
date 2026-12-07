@@ -5,11 +5,12 @@ import { roomsDone } from '../lib/calc'
 import { formatEdited } from '../lib/format'
 import { TOTAL_STEPS } from '../types'
 import { Header } from '../components/Header'
-import logo from '../assets/logo.png'
+import { useBrand } from '../lib/brand'
 import { InstallTip } from '../components/InstallTip'
 
 export default function Home() {
   const navigate = useNavigate()
+  const brand = useBrand()
   // undefined while loading, null when there is no draft
   const draft = useLiveQuery(async () => (await latestDraft()) ?? null, [])
 
@@ -19,11 +20,11 @@ export default function Home() {
 
   return (
     <div className="app-frame">
-      <Header title="Janvi Interiors" showLogo right="Admin" />
+      <Header title={brand?.name ?? ""} showLogo right="Admin" />
       <main className="flex flex-1 flex-col gap-3 px-4 pb-6 pt-6">
         <div className="flex flex-col items-center gap-2 pb-2">
-          <img src={logo} alt="Janvi Interiors logo" className="h-32 w-32 rounded-full shadow-lg" />
-          <p className="text-sm text-muted">Designing your dream space</p>
+          {brand ? <img src={brand.logoUrl} alt={`${brand.name} logo`} className={`h-32 bg-white object-contain shadow-lg ${brand.round ? 'w-32 rounded-full' : 'max-w-[220px] rounded-2xl p-2'}`} /> : null}
+          {brand?.tagline ? <p className="text-sm text-muted">{brand.tagline}</p> : null}
         </div>
 
         <Link to="/new" className="btn-primary text-base">
@@ -46,6 +47,9 @@ export default function Home() {
               Contact details
             </Link>
           </div>
+          <Link to="/settings/profile" className="btn-outline mt-2 !min-h-10 text-[13px]">
+            Business profile, logo &amp; colours
+          </Link>
         </section>
 
         {draft ? (

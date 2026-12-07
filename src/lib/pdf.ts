@@ -13,15 +13,29 @@ const CONTENT_BOTTOM = 280
 const BLACK: [number, number, number] = [11, 11, 11]
 const RED: [number, number, number] = [225, 6, 0]
 const GOLD_TINT: [number, number, number] = [246, 231, 184]
+
+export interface PdfBrand {
+  name: string
+  /** Line under the header */
+  rule: [number, number, number]
+  /** Light fill for total rows */
+  tint: [number, number, number]
+  /** logo width / height */
+  logoAspect: number
+  /** Image format of the logo data URL */
+  logoFormat?: 'PNG' | 'JPEG'
+}
+
+export const JANVI_PDF_BRAND: PdfBrand = { name: 'Janvi Interiors', rule: RED, tint: GOLD_TINT, logoAspect: 1 }
 const GREY_FILL: [number, number, number] = [236, 236, 236]
 const GREY_TEXT: [number, number, number] = [110, 110, 110]
 
 /** Builds the estimate PDF (A4) and returns its bytes. `logoDataUrl` is a PNG data URL. */
-export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { name: string; phone: string }): Promise<Uint8Array<ArrayBuffer>> {
+export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { name: string; phone: string }, brand: PdfBrand = JANVI_PDF_BRAND): Promise<Uint8Array<ArrayBuffer>> {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const m = buildPdfModel(e, company)
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
-  doc.setProperties({ title: `${e.customerName} ${e.houseNo} estimate`.trim(), author: 'Janvi Interiors', creator: 'Janvi Interiors Estimate' })
+  doc.setProperties({ title: `${e.customerName} ${e.houseNo} estimate`.trim(), author: brand.name, creator: `${brand.name} Estimate` })
 
   // ---- Page 1 title and customer block ----
   doc.setFont('helvetica', 'bold')
@@ -75,12 +89,12 @@ export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { nam
     ])
   }
   body.push([
-    cell(m.grandSno, { ...bold, ...center, fillColor: GOLD_TINT }),
-    cell(m.grandLabel, { colSpan: 5, ...bold, fillColor: GOLD_TINT }),
-    cell(m.grand, { ...bold, ...right, fillColor: GOLD_TINT }),
+    cell(m.grandSno, { ...bold, ...center, fillColor: brand.tint }),
+    cell(m.grandLabel, { colSpan: 5, ...bold, fillColor: brand.tint }),
+    cell(m.grand, { ...bold, ...right, fillColor: brand.tint }),
   ])
   for (const x of m.extras) {
-    const fill = x.strong ? { fillColor: GOLD_TINT } : {}
+    const fill = x.strong ? { fillColor: brand.tint } : {}
     body.push([
       cell('', fill),
       cell(x.label, { colSpan: 5, fontStyle: x.strong ? 'bold' : 'normal', ...fill }),
@@ -166,7 +180,9 @@ export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { nam
   const pages = doc.getNumberOfPages()
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p)
-    doc.addImage(logoDataUrl, 'PNG', MARGIN, 6, 20, 20)
+    const lw = Math.min(46, 20 * brand.logoAspect)
+    const lh = lw / brand.logoAspect
+    doc.addImage(logoDataUrl, 'PNG', MARGIN, 6 + (20 - Math.min(20, lh)) / 2, lw, Math.min(20, lh))
     // Contact lines directly under the logo.
     doc.setFontSize(8.5)
     ;[
@@ -180,7 +196,7 @@ export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { nam
       doc.setFont('helvetica', 'normal')
       doc.text(value, MARGIN + doc.getTextWidth(label) + 1.8, ly)
     })
-    doc.setDrawColor(...RED)
+    doc.setDrawColor(...brand.rule)
     doc.setLineWidth(0.7)
     doc.line(MARGIN, HEADER_BOTTOM, PAGE_W - MARGIN, HEADER_BOTTOM)
     if (p > 1) {
@@ -195,7 +211,7 @@ export async function buildPdf(e: Estimate, logoDataUrl: string, company?: { nam
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8.5)
     doc.setTextColor(...GREY_TEXT)
-    doc.text('Janvi Interiors', MARGIN, FOOTER_Y)
+    doc.text(brand.name, MARGIN, FOOTER_Y)
     doc.text(`Page ${p} of ${pages}`, PAGE_W - MARGIN, FOOTER_Y, { align: 'right' })
     doc.setTextColor(...BLACK)
   }

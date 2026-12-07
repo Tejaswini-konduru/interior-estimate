@@ -88,7 +88,7 @@ function PreviewInner({ e }: { e: Estimate }) {
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="py-10 text-center text-sm text-brand">
+          <p role="alert" className="py-10 text-center text-sm text-danger">
             The preview could not be shown. You can still use Save / share PDF.
           </p>
         ) : null}

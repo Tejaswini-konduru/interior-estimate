@@ -4,6 +4,7 @@ import { saveEstimate, updateEstimate } from '../db'
 import { buildBaseName, todayISO } from '../lib/format'
 import { createEstimate } from '../lib/newEstimate'
 import { getStandardScope } from '../lib/settings'
+import { getDefaultAddOns } from '../lib/profile'
 import { commercialScopeText } from '../lib/scope'
 import { headerLines } from '../lib/pdfHeader'
 import type { Estimate } from '../types'
@@ -62,8 +63,8 @@ function DetailsForm({ initial, type, onType, saved, onValid, onNext }: {
 
   const lines = headerLines({ ...v, blockOrAddress: v.blockOrAddress.trim() || undefined, propertyType: type })
   const fileName = buildBaseName(v)
-  const err = (s: string) => (tried && !s.trim() ? 'border-brand' : '')
-  const star = <b className="text-brand">*</b>
+  const err = (s: string) => (tried && !s.trim() ? 'border-danger' : '')
+  const star = <b className="text-danger">*</b>
 
   return (
     <>
@@ -134,7 +135,7 @@ function DetailsForm({ initial, type, onType, saved, onValid, onNext }: {
             PDF file name: {fileName ? `${fileName}.pdf` : 'CustomerName_ProjectName_HouseNo.pdf'}
           </p>
         </section>
-        {tried && missing ? <p className="text-xs text-brand">{commercial ? 'Customer name, project name and shop or office no are required.' : 'Customer name, project name and house number are required.'}</p> : null}
+        {tried && missing ? <p className="text-xs text-danger">{commercial ? 'Customer name, project name and shop or office no are required.' : 'Customer name, project name and house number are required.'}</p> : null}
         <p className="text-[11px] text-muted">{star} Required. The PDF file name is built from these fields.{saved ? ' Changes save automatically.' : ''}</p>
       </main>
       <div className="px-4">
@@ -167,7 +168,7 @@ export function NewEstimate() {
         onType={setType}
         saved={false}
         onNext={async (v) => {
-          const e = createEstimate({ ...v, propertyType: type }, type === 'commercial' ? commercialScopeText(await getStandardScope()) : await getStandardScope())
+          const e = createEstimate({ ...v, propertyType: type }, type === 'commercial' ? commercialScopeText(await getStandardScope()) : await getStandardScope(), await getDefaultAddOns())
           await saveEstimate(e, { keepTimestamp: true })
           navigate(`/estimate/${e.id}/setup`, { replace: true })
         }}

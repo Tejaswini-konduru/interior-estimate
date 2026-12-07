@@ -133,8 +133,8 @@ export default function OpenExisting() {
                         label={`${e.customerName}, ${e.houseNo}`}
                         onOpen={() => navigate(`/estimate/${e.id}`)}
                         actions={[
-                          { label: 'Edit details', className: 'bg-gold text-ink', onClick: () => setToEdit(e) },
-                          { label: 'Delete', className: 'bg-brand text-white', onClick: () => setToDelete(e) },
+                          { label: 'Edit details', className: 'bg-gold text-on-gold', onClick: () => setToEdit(e) },
+                          { label: 'Delete', className: 'bg-danger text-white', onClick: () => setToDelete(e) },
                         ]}
                       >
                         <div className="flex items-start justify-between gap-3">

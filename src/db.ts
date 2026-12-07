@@ -73,8 +73,8 @@ export async function latestDraft(): Promise<Estimate | undefined> {
 /** Ask the browser to keep our data when storage is under pressure (once per device). */
 export async function requestPersistentStorage(): Promise<void> {
   try {
-    if (localStorage.getItem('janvi.persistAsked')) return
-    localStorage.setItem('janvi.persistAsked', '1')
+    if (localStorage.getItem('app.persistAsked')) return
+    localStorage.setItem('app.persistAsked', '1')
     if (navigator.storage?.persist) await navigator.storage.persist()
   } catch {
     // Not supported or blocked: the app still works, just without the extra protection.

@@ -134,7 +134,7 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
         <label>
           <span className="mb-1 block text-xs text-muted">Unit name</span>
           <input
-            className={`field ${tried && !f.name.trim() ? 'border-brand' : ''}`}
+            className={`field ${tried && !f.name.trim() ? 'border-danger' : ''}`}
             value={f.name}
             maxLength={80}
             autoComplete="off"
@@ -243,7 +243,7 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
 
         {unit && onDelete ? (
           confirmDelete ? (
-            <div className="flex flex-col gap-2 rounded-lg border border-brand p-3">
+            <div className="flex flex-col gap-2 rounded-lg border border-danger p-3">
               <p className="text-sm">Delete “{unit.name}”? This cannot be undone.</p>
               <div className="flex gap-2">
                 <button className="btn-danger" onClick={onDelete}>
@@ -255,7 +255,7 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
               </div>
             </div>
           ) : (
-            <button className="btn-outline text-brand" onClick={() => setConfirmDelete(true)}>
+            <button className="btn-outline text-danger" onClick={() => setConfirmDelete(true)}>
               Delete unit
             </button>
           )
@@ -290,7 +290,7 @@ export function UnitSheet({ room, unit, preset, lastRate, onSave, onDelete, onCl
           </div>
 
           {tried && error ? (
-            <p role="alert" className="text-xs text-brand">
+            <p role="alert" className="text-xs text-danger">
               {error}
             </p>
           ) : null}

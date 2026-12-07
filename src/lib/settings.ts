@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { CONTACT_NAME, CONTACT_PHONE } from '../data/company'
 import { db } from '../db'
 import { DEFAULT_SCOPE_TEXT } from './scope'
+import { genericScopeText } from './genericScope'
+import { ensureProfile } from './profile'
 
 export interface Company {
   name: string
@@ -40,4 +42,11 @@ export function useStandardScope(): string | undefined {
 
 export function useCompany(): Company | undefined {
   return useLiveQuery(() => getCompany(), [])
+}
+
+/** The wording "Reset" returns to: the original Janvi text on the Janvi install, a neutral template for everyone else. */
+export async function getOriginalScope(): Promise<string> {
+  const p = await ensureProfile()
+  if (!p || p.source === 'legacy') return DEFAULT_SCOPE_TEXT
+  return genericScopeText(p.businessName, (await getCompany()).name)
 }

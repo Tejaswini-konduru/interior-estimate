@@ -13,7 +13,7 @@ export interface DetailsInput {
 }
 
 /** A fresh Draft after the details step: apartment defaults, rooms ready, all add-ons off. */
-export function createEstimate(d: DetailsInput, scopeText?: string): Estimate {
+export function createEstimate(d: DetailsInput, scopeText?: string, addOns?: Omit<Estimate['addOns'][number], 'id' | 'enabled'>[]): Estimate {
   const now = new Date().toISOString()
   const type = d.propertyType ?? 'apartment'
   const commercial = type === 'commercial'
@@ -32,7 +32,7 @@ export function createEstimate(d: DetailsInput, scopeText?: string): Estimate {
     spaces: defaultSpaces(type),
     customSpaces: [],
     rooms: [],
-    addOns: addOnsFor(type).map((a) => ({ ...a, id: newId(), enabled: false })),
+    addOns: (addOns ?? addOnsFor(type)).map((a) => ({ ...a, id: newId(), enabled: false })),
     includeTerms: true,
     scopeText,
     currentStep: 2,

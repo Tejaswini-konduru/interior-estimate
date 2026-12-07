@@ -28,9 +28,12 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-chip: var(--chip);
-  --color-ink: #0b0b0b;
-  --color-gold: #e2b33c;
-  --color-brand: #e10600;
+  --color-ink: var(--c-ink, #0b0b0b);
+  --color-gold: var(--c-gold, #e2b33c);
+  --color-brand: var(--c-brand, #e10600);
+  --color-rule: var(--c-rule, #e10600);
+  --color-on-gold: var(--c-on-gold, #0b0b0b);
+  --color-danger: #e10600;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -63,13 +66,13 @@ textarea {
 
 @layer components {
   .btn-primary {
-    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-gold text-ink;
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-gold text-on-gold;
   }
   .btn-outline {
     @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] border border-line bg-surface text-fg;
   }
   .btn-danger {
-    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-brand text-white;
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition active:scale-[0.98] bg-danger text-white;
   }
   .field {
     @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-fg outline-none focus:border-gold focus:ring-2 focus:ring-gold/40;
@@ -84,7 +87,7 @@ textarea {
     @apply inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium bg-chip text-muted;
   }
   .badge-custom {
-    @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium bg-gold text-ink;
+    @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium bg-gold text-on-gold;
   }
 }
 

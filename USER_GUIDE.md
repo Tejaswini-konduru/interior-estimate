@@ -21,3 +21,7 @@
 ## Commercial estimates
 
 On the first screen (Customer details) choose **Apartment**, **Villa** or **Commercial**. Commercial uses Shop/office no and Building/address in the PDF header (no "flat no"), office spaces (Reception, MD room, Cabins, Conference hall, Workstations, Pantry, Washrooms, Pooja, Store, Showroom), its own quick-pick units, its own additional works list, and a commercial scope text (laminate finish, 12 mm ply panelling, "furniture not included" note). You can still change the type later on the Property setup screen; the space list restarts from the new type's defaults.
+
+## Business profile (logo, colours, contact)
+
+Home > Business profile, logo & colours. Change the logo (upload one or create one from your name), colours, business name, contact, standard scope of work, default add-ons, and share or import a setup file. See NEW_DESIGNER_SETUP.md for onboarding another designer.

@@ -19,7 +19,7 @@ function Inner({ initial }: { initial: Company }) {
         <label>
           <span className="mb-1 block text-xs text-muted">Contact name</span>
           <input
-            className={`field ${tried && bad ? 'border-brand' : ''}`}
+            className={`field ${tried && bad ? 'border-danger' : ''}`}
             value={name}
             maxLength={60}
             autoComplete="off"
@@ -52,7 +52,7 @@ function Inner({ initial }: { initial: Company }) {
           ) : null}
         </div>
         {tried && bad ? (
-          <p role="alert" className="text-xs text-brand">
+          <p role="alert" className="text-xs text-danger">
             Enter a contact name.
           </p>
         ) : null}

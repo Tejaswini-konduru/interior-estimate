@@ -191,7 +191,7 @@ function SummaryInner({ e }: { e: Estimate }) {
                 onCommit={(n) => set({ discount: { type: type as 'amount' | 'percent', value: n ?? 0 } })}
               />
               {overDiscount ? (
-                <p role="alert" className="text-xs text-brand">
+                <p role="alert" className="text-xs text-danger">
                   The discount is more than the A + B total.
                 </p>
               ) : null}

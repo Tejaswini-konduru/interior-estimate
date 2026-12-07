@@ -27,7 +27,7 @@ export function parseEstimateFile(text: string): ParseResult {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'This file is not a valid estimate file.' }
   const obj = raw as Record<string, unknown>
   if (obj.app !== undefined && obj.app !== FILE_APP) {
-    return { ok: false, error: 'This file was not created by the Janvi Estimate app.' }
+    return { ok: false, error: 'This file was not created by this estimate app.' }
   }
   if (typeof obj.version === 'number' && obj.version > FILE_VERSION) {
     return { ok: false, error: 'This file was made by a newer version of the app. Please update the app first.' }

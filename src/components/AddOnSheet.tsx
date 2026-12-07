@@ -34,7 +34,7 @@ export function AddOnSheet({ addOn, onSave, onDelete, onClose }: Props) {
         <label>
           <span className="mb-1 block text-xs text-muted">Name</span>
           <input
-            className={`field ${tried && !name.trim() ? 'border-brand' : ''}`}
+            className={`field ${tried && !name.trim() ? 'border-danger' : ''}`}
             value={name}
             maxLength={120}
             autoComplete="off"
@@ -49,7 +49,7 @@ export function AddOnSheet({ addOn, onSave, onDelete, onClose }: Props) {
         <label>
           <span className="mb-1 block text-xs text-muted">Amount (₹)</span>
           <input
-            className={`field num ${tried && (value === undefined || value < 0) ? 'border-brand' : ''}`}
+            className={`field num ${tried && (value === undefined || value < 0) ? 'border-danger' : ''}`}
             inputMode="decimal"
             autoComplete="off"
             value={amount}
@@ -57,14 +57,14 @@ export function AddOnSheet({ addOn, onSave, onDelete, onClose }: Props) {
           />
         </label>
         {tried && error ? (
-          <p role="alert" className="text-xs text-brand">
+          <p role="alert" className="text-xs text-danger">
             {error}
           </p>
         ) : null}
 
         {addOn?.custom && onDelete ? (
           confirmDelete ? (
-            <div className="flex flex-col gap-2 rounded-lg border border-brand p-3">
+            <div className="flex flex-col gap-2 rounded-lg border border-danger p-3">
               <p className="text-sm">Delete “{addOn.name}”? This cannot be undone.</p>
               <div className="flex gap-2">
                 <button className="btn-danger" onClick={onDelete}>
@@ -76,7 +76,7 @@ export function AddOnSheet({ addOn, onSave, onDelete, onClose }: Props) {
               </div>
             </div>
           ) : (
-            <button className="btn-outline text-brand" onClick={() => setConfirmDelete(true)}>
+            <button className="btn-outline text-danger" onClick={() => setConfirmDelete(true)}>
               Delete add-on
             </button>
           )

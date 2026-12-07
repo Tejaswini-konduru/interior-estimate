@@ -1,7 +1,9 @@
 import type { Estimate } from '../types'
 import logoUrl from '../assets/logo.png'
 import { buildBaseName, formatDate } from './format'
-import { buildPdf } from './pdf'
+import { buildPdf, JANVI_PDF_BRAND, type PdfBrand } from './pdf'
+import { hexToRgb } from './color'
+import { ensureProfile } from './profile'
 import { getCompany } from './settings'
 
 /** Base file name, with the estimate date added when another estimate on this device would get the same name. */
@@ -22,7 +24,15 @@ async function logoDataUrl(): Promise<string> {
 }
 
 export async function generatePdf(e: Estimate): Promise<Uint8Array<ArrayBuffer>> {
-  return buildPdf(e, await logoDataUrl(), await getCompany())
+  const profile = await ensureProfile()
+  if (!profile || profile.source === 'legacy' || !profile.logo) return buildPdf(e, await logoDataUrl(), await getCompany(), JANVI_PDF_BRAND)
+  const brand: PdfBrand = {
+    name: profile.businessName,
+    rule: hexToRgb(profile.theme.brand),
+    tint: hexToRgb(profile.theme.tint),
+    logoAspect: profile.logoAspect,
+  }
+  return buildPdf(e, profile.logo, await getCompany(), brand)
 }
 
 export type SaveResult = 'shared' | 'downloaded' | 'cancelled'

@@ -24,7 +24,7 @@ function EditorInner({ e, standard }: { e: Estimate; standard: string }) {
       <Header
         title="Scope of work"
         back={`/estimate/${e.id}/summary`}
-        right={<span className={edited ? 'rounded bg-gold px-1.5 py-0.5 text-[11px] font-medium text-ink' : ''}>{edited ? 'Edited' : '✓ Saved'}</span>}
+        right={<span className={edited ? 'rounded bg-gold px-1.5 py-0.5 text-[11px] font-medium text-on-gold' : ''}>{edited ? 'Edited' : '✓ Saved'}</span>}
       />
       <p className="px-4 pt-3 text-xs text-muted">
         For this estimate only: {e.customerName} · {e.houseNo}. Just type; changes save automatically.

@@ -14,6 +14,9 @@ import PdfPreview from './pages/PdfPreview'
 import ScopeEditor from './pages/ScopeEditor'
 import StandardScope from './pages/StandardScope'
 import ContactDetails from './pages/ContactDetails'
+import BusinessProfile from './pages/BusinessProfile'
+import DefaultAddOns from './pages/DefaultAddOns'
+import { ProfileGate } from './components/ProfileGate'
 
 // HashRouter keeps routes working on any static host and when launched from the iPhone Home Screen.
 export default function App() {
@@ -22,6 +25,7 @@ export default function App() {
   }, [])
 
   return (
+    <ProfileGate>
     <HashRouter>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -38,8 +42,11 @@ export default function App() {
         <Route path="/estimate/:id/scope" element={<ScopeEditor />} />
         <Route path="/settings/scope" element={<StandardScope />} />
         <Route path="/settings/contact" element={<ContactDetails />} />
+        <Route path="/settings/profile" element={<BusinessProfile />} />
+        <Route path="/settings/addons" element={<DefaultAddOns />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
+    </ProfileGate>
   )
 }

@@ -37,10 +37,10 @@ export function EditDetailsSheet({ estimate, onSave, onClose }: Props) {
 
   const label = (text: string, required = false) => (
     <span className="mb-1 block text-xs text-muted">
-      {text} {required ? <b className="text-brand">*</b> : null}
+      {text} {required ? <b className="text-danger">*</b> : null}
     </span>
   )
-  const err = (v: string) => (tried && !v.trim() ? 'border-brand' : '')
+  const err = (v: string) => (tried && !v.trim() ? 'border-danger' : '')
 
   return (
     <Sheet title="Edit details" onClose={onClose}>
@@ -67,7 +67,7 @@ export function EditDetailsSheet({ estimate, onSave, onClose }: Props) {
           {label('Date')}
           <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
-        {tried && missing ? <p className="text-xs text-brand">Customer name, project name and house number are required.</p> : null}
+        {tried && missing ? <p className="text-xs text-danger">Customer name, project name and house number are required.</p> : null}
         <p className="break-all text-[11px] text-muted">
           PDF file name: {buildBaseName({ customerName, projectName, houseNo }) || '…'}.pdf
         </p>

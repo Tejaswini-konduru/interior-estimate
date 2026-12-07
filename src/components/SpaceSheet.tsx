@@ -43,7 +43,7 @@ export function SpaceSheet({ mode, initialName = '', usedNames, onSubmit, onClos
             onKeyDown={(e) => e.key === 'Enter' && submit()}
           />
         </label>
-        {clash ? <p className="text-xs text-brand">A space with this name is already in this estimate.</p> : null}
+        {clash ? <p className="text-xs text-danger">A space with this name is already in this estimate.</p> : null}
 
         {mode === 'add' && picks.length > 0 ? (
           <div>
