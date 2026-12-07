@@ -11,6 +11,8 @@ import { Header } from '../components/Header'
 import { SwipeRow } from '../components/SwipeRow'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EditDetailsSheet } from '../components/EditDetailsSheet'
+import { pipelineSummary, stageLabel, stageOf, STAGE_TAG, type Stage } from '../finance/stage'
+import { STAGES } from '../finance/types'
 
 type Tab = 'device' | 'files'
 
@@ -21,6 +23,7 @@ export default function OpenExisting() {
   const showSample = import.meta.env.DEV || params.has('sample')
   const [tab, setTab] = useState<Tab>('device')
   const [query, setQuery] = useState('')
+  const [stageFilter, setStageFilter] = useState<'all' | Stage>('all')
   const [toDelete, setToDelete] = useState<Estimate | null>(null)
   const [toEdit, setToEdit] = useState<Estimate | null>(null)
   const [clash, setClash] = useState<Estimate | null>(null)
@@ -30,8 +33,9 @@ export default function OpenExisting() {
   const estimates = useLiveQuery(() => listEstimates(), [])
   const q = query.trim().toLowerCase()
   const shown = (estimates ?? []).filter(
-    (e) => !q || [e.customerName, e.projectName, e.houseNo].some((s) => s.toLowerCase().includes(q)),
+    (e) => (!q || [e.customerName, e.projectName, e.houseNo].some((s) => s.toLowerCase().includes(q))) && (stageFilter === 'all' || stageOf(e) === stageFilter),
   )
+  const pipe = pipelineSummary((estimates ?? []).map((e) => ({ stage: stageOf(e), value: estimateTotals(e).totalPayable })))
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
@@ -105,6 +109,25 @@ export default function OpenExisting() {
               aria-label="Search estimates"
             />
 
+            {estimates && estimates.length > 0 ? (
+              <>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
+                  <button aria-pressed={stageFilter === 'all'} onClick={() => setStageFilter('all')} className={`min-h-9 rounded-full border px-3 text-[13px] ${stageFilter === 'all' ? 'border-ink bg-ink font-medium text-gold' : 'border-line bg-surface'}`}>
+                    All {estimates.length}
+                  </button>
+                  {STAGES.map((s) => (
+                    <button key={s.id} aria-pressed={stageFilter === s.id} onClick={() => setStageFilter(s.id)} className={`min-h-9 rounded-full border px-3 text-[13px] ${stageFilter === s.id ? 'border-ink bg-ink font-medium text-gold' : 'border-line bg-surface'}`}>
+                      {s.label} {pipe.counts[s.id]}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex justify-between rounded-lg border border-line bg-surface px-3 py-2 text-xs" aria-label="Pipeline summary">
+                  <span>Open value<br /><b className="num text-sm">{formatINR(pipe.openValue)}</b></span>
+                  <span className="text-right">Win rate<br /><b className="num text-sm">{pipe.winRate === null ? '–' : `${pipe.winRate}%`}</b></span>
+                </div>
+              </>
+            ) : null}
+
             {estimates === undefined ? null : shown.length === 0 ? (
               <div className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-dashed border-line p-6 text-center">
                 <p className="text-sm text-muted">
@@ -148,9 +171,13 @@ export default function OpenExisting() {
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
                             <span className="num text-sm font-medium">{formatINR(estimateTotals(e).totalPayable)}</span>
-                            <span className={e.status === 'final' ? 'badge-final' : 'badge-draft'}>
-                              {e.status === 'final' ? 'Final' : 'Draft'}
-                            </span>
+                            {e.stage ? (
+                              <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium ${STAGE_TAG[e.stage]}`}>{stageLabel(e.stage)}</span>
+                            ) : (
+                              <span className={e.status === 'final' ? 'badge-final' : 'badge-draft'}>
+                                {e.status === 'final' ? 'Final' : 'Draft'}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </SwipeRow>

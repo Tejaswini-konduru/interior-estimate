@@ -7,12 +7,21 @@ import { TOTAL_STEPS } from '../types'
 import { Header } from '../components/Header'
 import { useBrand } from '../lib/brand'
 import { InstallTip } from '../components/InstallTip'
+import { fdb } from '../finance/db'
+import { periodStart } from '../finance/calc'
+import { formatINR } from '../lib/format'
 
 export default function Home() {
   const navigate = useNavigate()
   const brand = useBrand()
   // undefined while loading, null when there is no draft
   const draft = useLiveQuery(async () => (await latestDraft()) ?? null, [])
+
+  const month = useLiveQuery(async () => {
+    const from = periodStart('month')!
+    const [pay, exp, running] = await Promise.all([fdb.payments.where('date').aboveOrEqual(from).toArray(), fdb.expenses.where('date').aboveOrEqual(from).toArray(), fdb.projects.where('status').equals('running').count()])
+    return { received: pay.reduce((s, x) => s + x.amount, 0), spent: exp.reduce((s, x) => s + x.amount, 0), running }
+  }, [])
 
   const room = draft?.rooms.find((r) => r.id === draft.currentRoomId)
   const total = draft?.rooms.length ?? 0
@@ -27,11 +36,27 @@ export default function Home() {
           {brand?.tagline ? <p className="text-sm text-muted">{brand.tagline}</p> : null}
         </div>
 
+        <h2 className="text-xs font-medium text-muted">1 · Estimates</h2>
         <Link to="/new" className="btn-primary text-base">
           + Start new estimate
         </Link>
         <Link to="/open" className="btn-outline text-base">
           Open existing
+        </Link>
+
+        <h2 className="mt-1 text-xs font-medium text-muted">2 · Projects &amp; Finance</h2>
+        <Link to="/projects" className="block rounded-lg border border-line bg-surface p-3" aria-label="Projects and finance">
+          <div className="flex items-center justify-between">
+            <span className="font-medium">Projects &amp; Finance</span>
+            <span aria-hidden className="text-muted">›</span>
+          </div>
+          <p className="text-[11px] text-muted">Finalised projects, money received, expenses, profit</p>
+          {month && (month.running > 0 || month.received > 0 || month.spent > 0) ? (
+            <div className="mt-2 flex justify-between text-xs">
+              <span>{month.running} running</span>
+              <span>In {formatINR(month.received)} · Out {formatINR(month.spent)} this month</span>
+            </div>
+          ) : null}
         </Link>
 
         <section aria-label="Standard text and company details" className="rounded-lg border border-gold bg-surface p-3 text-sm">

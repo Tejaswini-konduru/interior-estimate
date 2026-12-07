@@ -12,6 +12,7 @@ import type { Estimate } from '../types'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EstimateShell } from '../components/EstimateShell'
 import { Header } from '../components/Header'
+import { StageControl } from '../finance/StageControl'
 import { SavedBadge } from '../components/SavedBadge'
 import { SwitchRow } from '../components/Controls'
 import { useStep } from '../hooks/useStep'
@@ -120,6 +121,8 @@ function SummaryInner({ e }: { e: Estimate }) {
           </p>
           <p className="text-xs text-muted">{e.projectName}</p>
         </div>
+
+        <StageControl e={e} />
 
         {isFinal ? (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-gold bg-chip px-3 py-2 text-sm">

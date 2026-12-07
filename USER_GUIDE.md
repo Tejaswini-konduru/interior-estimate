@@ -25,3 +25,12 @@ On the first screen (Customer details) choose **Apartment**, **Villa** or **Comm
 ## Business profile (logo, colours, contact)
 
 Home > Business profile, logo & colours. Change the logo (upload one or create one from your name), colours, business name, contact, standard scope of work, default add-ons, and share or import a setup file. See NEW_DESIGNER_SETUP.md for onboarding another designer.
+
+## Module 2: Projects & Finance
+
+1. **Track estimates:** on the Summary screen set the customer status (Draft, Sent, Negotiating, Finalised, Lost). Open existing shows status filters, open value and win rate.
+2. **Finalise:** when the customer confirms, tap "Customer confirmed: finalise". A project is created from the quote (GST is left out of project money unless you switch it on).
+3. **Income:** payment stages are read from the Mode of Payment lines in your scope text. Tap Add payment to record amount, date and mode. Extra work is added as other income.
+4. **Expenses:** amount, category (you can add your own), paid to, date, room, note, optional bill photo, and "Not paid yet" for credit purchases (see Bills to pay).
+5. **Profit:** profit so far = received - spent. Profit on contract = contract - spent. If you enter "Still to spend" it becomes the expected final profit. There is no budget to fill in.
+6. **Reports & backup:** money received, spent and profit for a period, PDF report, CSV for Excel, and a backup file (with or without bill photos). Money records and bill photos are stored only on this phone, so back them up.

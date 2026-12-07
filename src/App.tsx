@@ -17,6 +17,10 @@ import ContactDetails from './pages/ContactDetails'
 import BusinessProfile from './pages/BusinessProfile'
 import DefaultAddOns from './pages/DefaultAddOns'
 import { ProfileGate } from './components/ProfileGate'
+import Projects from './finance/Projects'
+import ProjectDetail from './finance/ProjectDetail'
+import Payables from './finance/Payables'
+import Reports from './finance/Reports'
 
 // HashRouter keeps routes working on any static host and when launched from the iPhone Home Screen.
 export default function App() {
@@ -44,6 +48,10 @@ export default function App() {
         <Route path="/settings/contact" element={<ContactDetails />} />
         <Route path="/settings/profile" element={<BusinessProfile />} />
         <Route path="/settings/addons" element={<DefaultAddOns />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/payables" element={<Payables />} />
+        <Route path="/projects/reports" element={<Reports />} />
+        <Route path="/project/:id" element={<ProjectDetail />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

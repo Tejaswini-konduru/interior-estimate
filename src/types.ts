@@ -49,6 +49,10 @@ export interface AddOn {
 export interface Estimate {
   id: string
   status: 'draft' | 'final'
+  /** Where the customer conversation stands. Missing = not set (shown as the old Draft / Final tag). */
+  stage?: 'draft' | 'sent' | 'negotiating' | 'finalised' | 'lost'
+  /** Why it was lost (optional) */
+  lostReason?: string
   customerName: string
   projectName: string
   houseNo: string
