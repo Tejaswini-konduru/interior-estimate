@@ -91,6 +91,10 @@ export default function Home() {
           </section>
         ) : null}
 
+        <Link to="/guide" className="btn-outline !min-h-11 text-[14px]">
+          📖 User guide: how to use this app
+        </Link>
+
         <InstallTip />
 
         <p className="mt-auto pt-6 text-center text-xs text-muted">Estimates are saved on this device. Use Export on the summary screen to keep a backup copy.</p>

@@ -34,3 +34,7 @@ Home > Settings > Business profile, logo & colours. Change the logo (upload one 
 4. **Expenses:** amount, category (you can add your own), paid to, date, room, note, optional bill photo, and "Not paid yet" for credit purchases (see Bills to pay).
 5. **Profit:** profit so far = received - spent. Profit on contract = contract - spent. If you enter "Still to spend" it becomes the expected final profit. There is no budget to fill in.
 6. **Reports & backup:** money received, spent and profit for a period, PDF report, CSV for Excel, and a backup file (with or without bill photos). Money records and bill photos are stored only on this phone, so back them up.
+
+## In-app user guide
+
+Home and Settings link to a simple-English guide (`/guide`) that covers every screen and option. It works offline. The text lives in `src/data/guide.ts`; update it when screens change.

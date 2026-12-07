@@ -16,6 +16,7 @@ import StandardScope from './pages/StandardScope'
 import ContactDetails from './pages/ContactDetails'
 import BusinessProfile from './pages/BusinessProfile'
 import Settings from './pages/Settings'
+import Guide from './pages/Guide'
 import DefaultAddOns from './pages/DefaultAddOns'
 import { ProfileGate } from './components/ProfileGate'
 import Projects from './finance/Projects'
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/estimate/:id/preview" element={<PdfPreview />} />
         <Route path="/estimate/:id/scope" element={<ScopeEditor />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/settings/scope" element={<StandardScope />} />
         <Route path="/settings/contact" element={<ContactDetails />} />
         <Route path="/settings/profile" element={<BusinessProfile />} />

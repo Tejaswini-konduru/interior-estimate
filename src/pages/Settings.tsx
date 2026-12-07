@@ -36,6 +36,8 @@ export default function Settings() {
         <h2 className="mt-2 text-xs font-medium text-muted">What new estimates start with</h2>
         <Row to="/settings/scope" title="Standard scope of work" hint="Standard text for new estimates. Each project's own copy is edited on its Summary screen before the PDF." />
         <Row to="/settings/addons" title="Default add-ons & prices" hint="The additional works every new estimate starts with" />
+        <h2 className="mt-2 text-xs font-medium text-muted">Help</h2>
+        <Row to="/guide" title="User guide" hint="How to use every part of the app, in simple words" />
         <p className="mt-2 text-center text-[11px] text-muted">Estimates you already made keep their own copy, so old quotes never change.</p>
       </main>
     </div>
